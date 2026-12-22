@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistema de Bajas | Ajisen Ramen</title>
+  <style>
+    :root{--red:#df101b;--red-dark:#9e040d;--ink:#24272d;--muted:#6d737d;--line:#e5e1dc;--paper:#f7f5f1;--green:#147a51;--amber:#9a5c00;--shadow:0 8px 24px #1c24300b}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Arial,Helvetica,sans-serif}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}.top{background:linear-gradient(100deg,var(--red-dark),var(--red) 56%,#282426);color:white;padding:18px max(20px,calc((100vw - 1220px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:var(--shadow)}
+    .brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--red);font-weight:900;display:grid;place-items:center;font-size:22px}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:#ffeaec;font-size:12px}.session{font-size:12px;background:#ffffff20;border:1px solid #ffffff55;padding:8px 12px;border-radius:999px}
+    main{max-width:1220px;margin:22px auto;padding:0 18px 50px}.notice{padding:12px 15px;border-radius:10px;background:#fff7e5;color:#72500b;border:1px solid #f0d999;margin-bottom:16px}.notice.error{background:#fff0f1;color:#8d111a;border-color:#efc0c4}.nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.nav button{border:1px solid #ddd6cf;background:#fff;border-radius:999px;padding:9px 15px;color:#41464d;font-weight:700}.nav button.active{color:#fff;background:var(--red);border-color:var(--red)}
+    .panel{background:#fff;border:1px solid var(--line);border-top:4px solid var(--red);border-radius:14px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}.panel h2{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 18px;font-size:13px}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.field{grid-column:span 6;min-width:0}.field.third{grid-column:span 4}.field.quarter{grid-column:span 3}.field.full{grid-column:1/-1}.field label{display:block;font-size:12px;font-weight:700;margin:0 0 6px;color:#41464d}.field input,.field select,.field textarea{width:100%;border:1px solid #d4d3d1;border-radius:8px;padding:10px 11px;background:white;color:var(--ink);outline:none}.field textarea{min-height:86px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px #df101b1c}.field input[disabled],.field select[disabled]{background:#f2f2f2;color:#6b7178}.hint{font-size:11px;color:var(--muted);margin-top:5px}
+    .combo-wrap{position:relative}.combo-list{position:absolute;top:100%;left:0;right:0;z-index:15;background:#fff;border:1px solid #d4d3d1;border-top:0;border-radius:0 0 8px 8px;max-height:240px;overflow:auto;box-shadow:0 12px 28px #0002}.combo-item{padding:9px 11px;font-size:13px;cursor:pointer;border-bottom:1px solid #f2efeb;display:flex;justify-content:space-between;gap:8px}.combo-item:hover,.combo-item.active{background:#fff3f4;color:var(--red-dark)}.combo-item small{color:var(--muted);font-size:11px;white-space:nowrap}
+    .checklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;max-height:260px;overflow:auto;border:1px solid var(--line);padding:8px;border-radius:9px;background:#fcfbfa}.person-check{display:flex;align-items:flex-start;gap:8px;padding:8px;border:1px solid #e8e5e2;border-radius:8px;font-size:12px;background:#fff}.person-check input{margin-top:3px;accent-color:var(--red)}.person-check small{display:block;color:var(--muted);font-size:10px}
+    .totals{background:#fbf5f4;border:1px solid #f3d4d6;border-radius:9px;padding:12px;font-weight:700;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.choice{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1px solid #e8d2a3;background:#fff9eb;border-radius:9px;font-size:12px}.choice input{accent-color:var(--red)}
+    .btn{border:0;border-radius:8px;padding:10px 15px;font-weight:700;font-size:13px}.btn.primary{background:var(--red);color:#fff}.btn.primary:hover{background:#bd0914}.btn.secondary{background:#f0eeeb;color:#333;border:1px solid #ddd8d1}.btn.green{background:var(--green);color:white}.btn.dark{background:#282b31;color:white}.btn.sm{padding:6px 10px;font-size:11px}.btn:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .status{display:inline-block;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:700;background:#f0eeeb;color:#42464d}.status.pending{background:#fff2d9;color:#805100}.status.approved{background:#e7f5ed;color:#12633d}.status.company{background:#e9f0ff;color:#244d91}.status.void{background:#f4e8e8;color:#7d3030}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}.table{border-collapse:collapse;width:100%;min-width:780px;font-size:12px}.table th{text-align:left;background:#f8f6f3;color:#51565f;font-size:10px;text-transform:uppercase;letter-spacing:.04em}.table td,.table th{padding:10px;border-bottom:1px solid #eeeae6;vertical-align:top}.table tr:last-child td{border-bottom:0}.table td small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.metric-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.metric{border:1px solid var(--line);border-radius:10px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:20px;display:block;margin-top:3px}.empty{padding:24px;color:var(--muted);text-align:center;background:#fbfaf8;border-radius:8px;font-size:13px}.hidden{display:none!important}.divider{border:0;border-top:1px solid #eeeae6;margin:20px 0}.inline{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.inline .field{flex:1;min-width:150px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+    .toast{position:fixed;right:18px;bottom:18px;max-width:360px;background:#25282e;color:white;padding:12px 16px;border-radius:9px;box-shadow:0 8px 32px #0003;z-index:20;font-size:13px}.toast.error{background:#9e040d}.toast.ok{background:#147a51}dialog{border:0;border-radius:12px;padding:12px;max-width:min(92vw,850px);max-height:92vh;box-shadow:0 20px 70px #0005}dialog::backdrop{background:#111b}dialog img{max-width:100%;max-height:80vh;display:block}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    @media(max-width:720px){main{padding:0 11px 35px;margin-top:13px}.panel{padding:16px}.field,.field.third,.field.quarter{grid-column:1/-1}.metric-row{grid-template-columns:1fr}.brand h1{font-size:17px}.session{font-size:11px}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><div class="brand-mark">A</div><div><h1>Registro y seguimiento de bajas</h1><p>Ajisen Ramen · Talento Humano</p></div></div>
+    <div class="actions"><div id="session" class="session">Acceso protegido</div><button id="btn-logout" class="btn secondary hidden" type="button">Cerrar sesión</button></div>
+  </header>
+  <main>
+    <div id="message" class="notice hidden"></div>
+    <div id="startup" class="panel">
+      <h2>Ingreso al sistema</h2>
+      <p class="sub">Usa el usuario que Talento Humano habilitó y tu clave individual de acceso.</p>
+      <form id="form-login">
+        <div class="grid">
+          <div class="field"><label for="login-email">Usuario</label><input id="login-email" type="text" placeholder="Ej. AdminTH, SantiagoG o JorgeA" autocomplete="username" required></div>
+          <div class="field"><label for="login-code">Clave de acceso</label><input id="login-code" type="password" autocomplete="current-password" required></div>
+          <div id="login-error" class="notice error hidden field full"></div>
+          <div class="field full"><button id="btn-login" class="btn primary" type="submit">Ingresar</button></div>
+        </div>
+      </form>
+    </div>
+
+    <div id="app" class="hidden">
+      <nav class="nav" aria-label="Módulos">
+        <button class="active" data-view="registro">Registrar una baja</button>
+        <button data-view="reporte">Reporte por colaborador</button>
+        <button data-view="revision" class="th-only hidden">Revisión de Talento Humano</button>
+        <button data-view="nomina" class="th-only hidden">Autorizaciones de nómina</button>
+      </nav>
+
+      <section id="view-registro" class="view">
+        <div class="panel">
+          <h2>Registrar baja de ítem</h2>
+          <p class="sub">Indica el área del incidente, escribe para buscar el ítem en el catálogo y selecciona los responsables por área activa.</p>
+          <form id="form-registro">
+            <div class="grid">
+              <div class="field third"><label for="f-fecha">Fecha de la baja</label><input id="f-fecha" type="date" required></div>
+              <div class="field third"><label for="f-sede">Sede</label><select id="f-sede" required></select></div>
+              <div class="field third"><label for="f-area">Área del incidente</label><select id="f-area" required></select></div>
+
+              <div class="field quarter"><label for="f-categoria">Categoría</label><select id="f-categoria"><option value="">Todas</option></select></div>
+              <div class="field quarter"><label for="f-subcategoria">Subcategoría</label><select id="f-subcategoria"><option value="">Todas</option></select></div>
+              <div class="field">
+                <label for="f-item-buscar">Ítem del catálogo (escribe para buscar)</label>
+                <div class="combo-wrap">
+                  <input id="f-item-buscar" type="search" autocomplete="off" placeholder="Ej. Bowl, Hatsu, Salmon, Cuchara…">
+                  <div id="f-item-lista" class="combo-list hidden"></div>
+                </div>
+                <select id="f-item" class="hidden" required></select>
+                <div id="f-item-elegido" class="hint">Selecciona una coincidencia de la lista.</div>
+              </div>
+
+              <div class="field third"><label for="f-cantidad">Cantidad</label><input id="f-cantidad" type="number" min="0.001" step="0.001" value="1" required><div id="f-unidad-hint" class="hint"></div></div>
+              <div class="field third th-only hidden"><label>Valor unitario</label><div class="totals"><span id="f-precio">—</span><span id="f-concepto" style="font-size:11px;color:var(--muted)"></span></div></div>
+              <div class="field third th-only hidden"><label>Valor total reportado</label><div id="f-total" class="totals">$0</div></div>
+
+              <div class="field full">
+                <div class="toolbar">
+                  <label style="margin:0">Responsable o participantes (filtro independiente del área del reporte)</label>
+                  <div class="actions">
+                    <button type="button" class="btn secondary sm hidden" id="btn-select-all">Seleccionar todos</button>
+                    <button type="button" class="btn secondary sm hidden" id="btn-clear-all">Limpiar</button>
+                  </div>
+                </div>
+                <div class="grid" style="margin-bottom:10px;gap:10px">
+                  <div class="field third" style="margin:0"><select id="f-modalidad"><option value="Individual">Responsable individual</option><option value="Grupo">Prorrateo entre varias personas</option></select></div>
+                  <div class="field third" style="margin:0"><select id="f-persona-area"><option value="">Todas las áreas</option></select></div>
+                  <div class="field third" style="margin:0"><input id="f-persona-buscar" type="search" placeholder="Buscar colaborador por nombre…"></div>
+                </div>
+                <div id="responsable-individual"></div>
+                <div id="responsables-grupo" class="checklist hidden"></div>
+                <div id="manual-person-wrap" class="grid hidden" style="margin-top:8px">
+                  <div class="field"><label for="f-manual-cc">Identificación interna (ingreso manual)</label><input id="f-manual-cc" inputmode="numeric" placeholder="Solo dígitos"></div>
+                  <div class="field"><label for="f-manual-name">Nombre completo</label><input id="f-manual-name" placeholder="Nombre del colaborador"></div>
+                </div>
+                <div id="reparto-preview" class="hint"></div>
+              </div>
+
+              <div class="field full"><label class="choice"><input id="f-empresa" type="checkbox"><span>Solicitar revisión para que la baja sea asumida por la empresa. La decisión queda pendiente de Talento Humano.</span></label></div>
+              <div class="field full"><label for="f-motivo">Qué ocurrió / observaciones</label><textarea id="f-motivo" required minlength="5" maxlength="1000" placeholder="Describe el ítem afectado y las circunstancias del reporte."></textarea></div>
+              <div class="field full"><label for="f-foto">Foto de evidencia</label><input id="f-foto" type="file" accept="image/jpeg,image/png,image/webp" required><div class="hint">JPG, PNG o WEBP; máximo 4 MB. La foto se guarda en una carpeta privada de Drive.</div></div>
+              <div class="field full"><div class="actions"><button id="btn-registrar" class="btn primary" type="submit">Guardar reporte</button><span class="hint">Quedará pendiente de revisión de Talento Humano.</span></div></div>
+            </div>
+          </form>
+        </div>
+        <div class="panel"><h2>Reportes recientes</h2><p class="sub">Registros de tu sede. Talento Humano puede ver todas las sedes.</p><div id="recent-table"></div></div>
+      </section>
+
+      <section id="view-reporte" class="view hidden">
+        <div class="panel">
+          <h2>Reporte por colaborador</h2>
+          <p class="sub">Busca por cédula y periodo. El reporte separa las bajas aprobadas de las pendientes y de las asumidas por empresa.</p>
+          <div class="inline">
+            <div class="field"><label for="r-cc">Cédula (sin puntos ni espacios)</label><input id="r-cc" inputmode="numeric" placeholder="Ej. 1012460547"></div>
+            <div class="field"><label for="r-inicio">Fecha inicial</label><input id="r-inicio" type="date"></div>
+            <div class="field"><label for="r-fin">Fecha final</label><input id="r-fin" type="date"></div>
+            <button id="btn-buscar" class="btn primary" type="button">Consultar</button>
+          </div>
+          <div id="report-result" class="hidden"></div>
+        </div>
+      </section>
+
+      <section id="view-revision" class="view hidden th-only">
+        <div class="panel"><h2>Revisión de reportes</h2><p class="sub">Confirma los reportes que pasan a información del colaborador, acepta las solicitudes que asumirá la empresa o anula un registro indicando el motivo.</p><div id="review-table"></div></div>
+      </section>
+
+      <section id="view-nomina" class="view hidden th-only">
+        <div class="panel">
+          <h2>Acceso de encargados</h2>
+          <p class="sub">Indica el usuario habilitado en la pestaña Usuarios para generar una clave individual segura. La clave se muestra una sola vez.</p>
+          <form id="form-user-access" class="inline">
+            <div class="field"><label for="u-email">Usuario habilitado en Usuarios</label><input id="u-email" type="text" placeholder="Ej. SantiagoG o JorgeA" required></div>
+            <button id="btn-user-key" class="btn dark" type="submit">Generar clave</button>
+          </form>
+          <div id="user-key-result" class="notice hidden" style="margin:12px 0 0"></div>
+        </div>
+        <div class="panel">
+          <h2>Registrar autorización del colaborador</h2>
+          <p class="sub">Descarga y entrega el PDF para revisión. Registra una autorización solo después de recibir la aceptación firmada. Un reporte por sí solo no genera un descuento.</p>
+          <form id="form-autorizacion">
+            <div class="grid">
+              <div class="field third"><label for="a-cc">Cédula</label><input id="a-cc" inputmode="numeric" required></div>
+              <div class="field third"><label for="a-inicio">Fecha inicial del reporte</label><input id="a-inicio" type="date" required></div>
+              <div class="field third"><label for="a-fin">Fecha final del reporte</label><input id="a-fin" type="date" required></div>
+              <div class="field third"><label for="a-decision">Respuesta del colaborador</label><select id="a-decision"><option>Autorizada</option><option>Rechazada</option></select></div>
+              <div class="field third"><label for="a-cuotas">Cuotas acordadas</label><select id="a-cuotas"><option value="1">1 cuota</option><option value="2">2 cuotas</option><option value="3">3 cuotas</option></select></div>
+              <div class="field third"><label for="a-evidencia">Soporte firmado (obligatorio si autorizó)</label><input id="a-evidencia" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><div class="hint">PDF o imagen; máximo 4 MB.</div></div>
+              <div class="field full"><label for="a-notas">Observaciones</label><textarea id="a-notas" maxlength="1000"></textarea></div>
+              <div class="field full"><button id="btn-autorizacion" class="btn primary" type="submit">Registrar respuesta</button></div>
+            </div>
+          </form>
+          <hr class="divider">
+          <div class="actions" style="justify-content:space-between"><div><h2 style="font-size:17px">Seguimiento de autorizaciones</h2><p class="sub" style="margin:2px 0 0">La exportación incluye únicamente autorizaciones vigentes y soportadas.</p></div><button id="btn-exportar" class="btn dark" type="button">Descargar archivo para nómina</button></div>
+          <div id="consents-table"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <dialog id="photo-dialog"><div class="modal-head"><strong id="photo-title">Evidencia</strong><button type="button" class="btn secondary" onclick="document.getElementById('photo-dialog').close()">Cerrar</button></div><img id="photo-image" alt="Evidencia de la baja"><iframe id="photo-pdf" class="hidden" title="Soporte de autorización" style="width:min(82vw,850px);height:78vh;border:0"></iframe></dialog>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzR1aiNc5iU9F1lQaA_1WfF2f1Lw1BQ8g-svjPNRYe31oD3vcHfVy9Y4MMG2FS3rnpSjA/exec';
+    const STORAGE_TOKEN_KEY = 'bajas-session-token';
+    const state = { data: null, report: null, toastTimer: null, selectedGroup: new Set(), activeComboIdx: -1, token: sessionStorage.getItem(STORAGE_TOKEN_KEY) || '' };
+    const $ = id => document.getElementById(id);
+    const hasGasBridge = () => typeof google !== 'undefined' && google.script && google.script.run;
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const norm = v => String(v == null ? '' : v).trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const cop = v => '$' + Math.round(Number(v) || 0).toLocaleString('es-CO');
+    const dateToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+    const dateMonthStart = () => dateToday().slice(0,8) + '01';
+    const csv = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function callGasHttp(fnName, args) {
+      let res;
+      try {
+        res = await fetch(WEB_APP_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fnName, args }) });
+      } catch (e) { throw new Error('No se pudo conectar con Apps Script (CORS/red).'); }
+      const text = await res.text();
+      let json;
+      try { json = JSON.parse(text); } catch (e) { throw new Error('Respuesta no JSON de Apps Script.'); }
+      if (!json || json.ok === false) throw new Error((json && json.error) || 'Error en el servidor.');
+      return json.data;
+    }
+
+    const rpc = (name, ...args) => hasGasBridge()
+      ? new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e?.message || 'Error')))[name](state.token, ...args))
+      : callGasHttp(name, [state.token, ...args]);
+
+    const publicRpc = (name, ...args) => hasGasBridge()
+      ? new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e?.message || 'Error')))[name](...args))
+      : callGasHttp(name, args);
+
+    function toast(text, type='ok') { const el=$('toast'); el.textContent=text; el.className='toast '+type; clearTimeout(state.toastTimer); state.toastTimer=setTimeout(()=>el.classList.add('hidden'),4200); }
+    function showMessage(text, error=false) { const el=$('message'); el.textContent=text; el.className='notice'+(error?' error':''); }
+    function hideMessage(){ $('message').classList.add('hidden'); }
+    function filePayload(file) { return new Promise((resolve,reject)=>{ if(!file){resolve(null);return;} if(file.size>4*1024*1024){reject(new Error('El archivo supera 4 MB.'));return;} const r=new FileReader(); r.onerror=()=>reject(new Error('No se pudo leer el archivo.')); r.onload=()=>resolve({name:file.name,mimeType:file.type,base64:String(r.result||'').split(',')[1]||''}); r.readAsDataURL(file); }); }
+    async function callButton(btn, working, fn) { btn.disabled=true; const orig=btn.textContent; btn.textContent=working; try{await fn();}catch(e){toast(e?.message||'Error','error');throw e;}finally{btn.disabled=false;btn.textContent=orig;} }
+
+    function applyRoleVisibility() {
+      const isTh = !!(state.data && state.data.isTh);
+      document.querySelectorAll('.th-only').forEach(el => el.classList.toggle('hidden', !isTh));
+    }
+
+    async function loadApp() {
+      if (!state.token) { showLogin(); return; }
+      try {
+        state.data = await rpc('getAppData');
+        $('startup').classList.add('hidden'); $('app').classList.remove('hidden'); $('btn-logout').classList.remove('hidden');
+        const siteLabel = state.data.user.site === '*' ? 'Todas las sedes' : state.data.user.site;
+        $('session').textContent = `${state.data.user.name} · ${state.data.user.role} · ${siteLabel}`;
+        applyRoleVisibility();
+        setDefaultDates(); populateScope(); populateCategories(); renderPeople(); renderRecent(); renderReview(); renderConsents();
+        if (!state.data.peopleSourceConfigured) showMessage('Aún no se ha vinculado ID_BASE_PERSONAL en Configuracion. Puedes digitar nombre e identificación manualmente.');
+        else if (!state.data.catalog?.length) showMessage('Carga el catálogo vigente en la pestaña Catalogo antes de registrar bajas.');
+        else hideMessage();
+      } catch (e) {
+        state.token=''; sessionStorage.removeItem(STORAGE_TOKEN_KEY);
+        showLogin(e?.message || 'La sesión venció.');
+      }
+    }
+
+    function showLogin(err='') { $('startup').classList.remove('hidden'); $('app').classList.add('hidden'); $('btn-logout').classList.add('hidden'); $('session').textContent='Acceso protegido'; $('login-error').textContent=err; $('login-error').classList.toggle('hidden',!err); }
+    async function submitLogin(e){ e.preventDefault(); try{ await callButton($('btn-login'),'Ingresando…',async()=>{ const r=await publicRpc('iniciarSesion',$('login-email').value.trim(),$('login-code').value); state.token=r.token; sessionStorage.setItem(STORAGE_TOKEN_KEY,state.token); $('login-code').value=''; $('login-error').classList.add('hidden'); await loadApp(); }); }catch(err){showLogin(err?.message||'No fue posible iniciar sesión.');} }
+    function logout(){ state.token=''; state.data=null; state.report=null; state.selectedGroup.clear(); sessionStorage.removeItem(STORAGE_TOKEN_KEY); $('form-login').reset(); showLogin(''); }
+    function setDefaultDates(){ $('f-fecha').value=dateToday(); $('r-inicio').value=dateMonthStart(); $('r-fin').value=dateToday(); $('a-inicio').value=dateMonthStart(); $('a-fin').value=dateToday(); }
+
+    function bindNavigation(){
+      document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
+        document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===btn));
+        document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!=='view-'+btn.dataset.view));
+      }));
+      $('f-sede').addEventListener('change',()=>{populateAreas();syncPersonAreaFilter(false);state.selectedGroup.clear();renderPeople();});
+      $('f-area').addEventListener('change',()=>{syncPersonAreaFilter(false);renderPeople();});
+      $('f-persona-area').addEventListener('change',renderPeople);
+      $('f-categoria').addEventListener('change',()=>{populateSubcategories();clearSelectedItem();renderCatalogCombo(true);});
+      $('f-subcategoria').addEventListener('change',()=>{clearSelectedItem();renderCatalogCombo(true);});
+      $('f-item-buscar').addEventListener('input',()=>{
+        const match = (state.data?.catalog || []).find(i => norm(i.name) === norm($('f-item-buscar').value));
+        if (!match) { $('f-item').value = ''; updatePrice(); }
+        renderCatalogCombo(true);
+      });
+      $('f-item-buscar').addEventListener('focus',()=>renderCatalogCombo(true));
+      $('f-item-buscar').addEventListener('keydown',handleComboKey);
+      document.addEventListener('click',e=>{ if(!e.target.closest('.combo-wrap')) $('f-item-lista').classList.add('hidden'); });
+
+      $('f-modalidad').addEventListener('change',()=>{renderPeople();updatePrice();});
+      $('f-persona-buscar').addEventListener('input',renderPeople);
+      $('btn-select-all').addEventListener('click',()=>{document.querySelectorAll('.f-person').forEach(cb=>{cb.checked=true;state.selectedGroup.add(cb.value);});renderSplitPreview();});
+      $('btn-clear-all').addEventListener('click',()=>{state.selectedGroup.clear();document.querySelectorAll('.f-person').forEach(cb=>cb.checked=false);renderSplitPreview();});
+      $('f-cantidad').addEventListener('input',updatePrice);
+      $('f-empresa').addEventListener('change',renderSplitPreview);
+      $('form-registro').addEventListener('submit',submitIncident);
+      $('btn-buscar').addEventListener('click',searchReport);
+      $('form-autorizacion').addEventListener('submit',submitConsent);
+      $('a-decision').addEventListener('change',()=>{$('a-evidencia').required=$('a-decision').value==='Autorizada';});
+      $('btn-exportar').addEventListener('click',exportPayroll);
+      $('form-user-access').addEventListener('submit',generateUserKey);
+    }
+
+    function getPeopleAreasForSite(siteNorm){
+      const fromPeople = (state.data.people || [])
+        .filter(p => !p.site || norm(p.site) === siteNorm || norm(p.site) === 'ADMIN')
+        .map(p => p.area)
+        .filter(Boolean);
+
+      const source = fromPeople.length
+        ? fromPeople
+        : (state.data.areas || [])
+            .filter(r => norm(r.Sede) === siteNorm || norm(r.Sede) === 'ADMIN')
+            .map(r => r.Area);
+
+      const seen = new Set();
+      const out = [];
+      source.forEach(a => {
+        const k = norm(a);
+        if (!seen.has(k)) { seen.add(k); out.push(a); }
+      });
+      return out.sort((a,b) => a.localeCompare(b, 'es'));
+    }
+
+    function populateScope(){
+      const site=$('f-sede');
+      site.innerHTML=(state.data.sites||[]).map(r=>`<option value="${esc(r.Sede)}">${esc(r.Sede)}</option>`).join('');
+      if(state.data.user.site!=='*' && Array.from(site.options).some(o=>norm(o.value)===norm(state.data.user.site))) {
+        site.value = Array.from(site.options).find(o=>norm(o.value)===norm(state.data.user.site)).value;
+      }
+      populateAreas();
+      site.disabled=!state.data.isTh && state.data.user.site!=='*';
+      $('f-area').disabled=false;
+      syncPersonAreaFilter(false);
+    }
+
+    function populateAreas(){
+      const siteNorm=norm($('f-sede').value), cur=$('f-area').value;
+      const areas = getPeopleAreasForSite(siteNorm);
+      $('f-area').innerHTML=areas.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');
+      if(areas.some(a=>norm(a)===norm(cur))) $('f-area').value=areas.find(a=>norm(a)===norm(cur));
+    }
+
+    function syncPersonAreaFilter(matchIncidentArea){
+      const siteNorm=norm($('f-sede').value), sel=$('f-persona-area'), prev=sel.value;
+      const areas = getPeopleAreasForSite(siteNorm);
+      sel.innerHTML='<option value="">Todas las áreas</option>'+areas.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join('');
+      if(matchIncidentArea){
+        const incNorm=norm($('f-area').value);
+        const hit=areas.find(a=>norm(a)===incNorm);
+        if(hit) sel.value=hit;
+      } else if(prev){
+        const hit=areas.find(a=>norm(a)===norm(prev));
+        if(hit) sel.value=hit;
+      }
+    }
+
+    function populateCategories(){
+      const cats=[...new Set((state.data.catalog||[]).map(i=>i.category).filter(Boolean))].sort();
+      $('f-categoria').innerHTML='<option value="">Todas</option>'+cats.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      populateSubcategories(); clearSelectedItem(); renderCatalogCombo(false);
+    }
+
+    function populateSubcategories(){
+      const cat=$('f-categoria').value;
+      const subs=[...new Set((state.data.catalog||[]).filter(i=>!cat||i.category===cat).map(i=>i.subcategory).filter(Boolean))].sort();
+      $('f-subcategoria').innerHTML='<option value="">Todas</option>'+subs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    }
+
+    function clearSelectedItem(){
+      $('f-item').value='';
+      $('f-item-elegido').textContent='Selecciona una coincidencia de la lista.';
+      updatePrice();
+    }
+
+    function filteredCatalog(){
+      const cat=$('f-categoria').value, sub=$('f-subcategoria').value, q=norm($('f-item-buscar').value);
+      return (state.data?.catalog||[])
+        .filter(i=>(!cat||i.category===cat)&&(!sub||i.subcategory===sub))
+        .filter(i=>!q || norm(i.name).includes(q) || norm(i.id).includes(q) || norm(i.subcategory).includes(q))
+        .slice(0, 60);
+    }
+
+    function renderCatalogCombo(open){
+      const list=$('f-item-lista'), items=filteredCatalog(), isTh=!!state.data?.isTh;
+      state.activeComboIdx = -1;
+      if(!items.length){
+        list.innerHTML='<div class="combo-item"><span>Sin coincidencias en el catálogo.</span></div>';
+        if(open) list.classList.remove('hidden');
+        return;
+      }
+      list.innerHTML=items.map((item,idx)=>{
+        const meta = isTh ? `${esc(item.unit||'Und')} · ${cop(item.price)}` : `${esc(item.unit||'Und')}`;
+        return `<div class="combo-item" data-idx="${idx}" data-id="${esc(item.id)}"><span>${esc(item.name)}</span><small>${meta}</small></div>`;
+      }).join('');
+      list.querySelectorAll('.combo-item[data-id]').forEach(el=>{
+        el.addEventListener('mousedown',e=>{ e.preventDefault(); selectCatalogItem(el.dataset.id); });
+      });
+      if(open) list.classList.remove('hidden');
+    }
+
+    function selectCatalogItem(id){
+      const item=(state.data?.catalog||[]).find(i=>String(i.id)===String(id));
+      if(!item) return;
+      $('f-item').value=item.id;
+      $('f-item-buscar').value=item.name;
+      $('f-item-lista').classList.add('hidden');
+      $('f-item-elegido').textContent=`Seleccionado: ${item.name} (${item.unit||'Und'})`;
+      updatePrice();
+    }
+
+    function handleComboKey(e){
+      const list=$('f-item-lista'), els=Array.from(list.querySelectorAll('.combo-item[data-id]'));
+      if(!els.length) return;
+      if(e.key==='ArrowDown'){ e.preventDefault(); list.classList.remove('hidden'); state.activeComboIdx=(state.activeComboIdx+1)%els.length; highlightCombo(els); }
+      else if(e.key==='ArrowUp'){ e.preventDefault(); list.classList.remove('hidden'); state.activeComboIdx=(state.activeComboIdx-1+els.length)%els.length; highlightCombo(els); }
+      else if(e.key==='Enter' && !list.classList.contains('hidden')){ e.preventDefault(); const pick=els[state.activeComboIdx]||els[0]; if(pick) selectCatalogItem(pick.dataset.id); }
+      else if(e.key==='Escape'){ list.classList.add('hidden'); }
+    }
+
+    function highlightCombo(els){
+      els.forEach((el,i)=>el.classList.toggle('active',i===state.activeComboIdx));
+      if(els[state.activeComboIdx]) els[state.activeComboIdx].scrollIntoView({block:'nearest'});
+    }
+
+    function selectedItem(){ return (state.data.catalog||[]).find(i=>String(i.id)===String($('f-item').value)); }
+
+    function updatePrice(){
+      const item=selectedItem(), unit=item?(item.unit||'Und'):'', qty=Number($('f-cantidad').value)||0;
+      $('f-unidad-hint').textContent=item?`Cantidad en ${unit}.`:'';
+      if(state.data?.isTh){
+        const price=item?Number(item.price):0;
+        $('f-precio').textContent=item?`${cop(price)} / ${unit}`:'—';
+        $('f-concepto').textContent=item?(item.category||''):'';
+        $('f-total').textContent=cop(Math.round(price*qty));
+      }
+      renderSplitPreview();
+    }
+
+    function personMeta(p){
+      const parts=[];
+      if(p.site) parts.push(p.site);
+      if(p.area) parts.push(p.area);
+      return parts.length ? ' · ' + parts.map(esc).join(' · ') : '';
+    }
+
+    function renderPeople(){
+      const siteNorm=norm($('f-sede').value), areaNorm=norm($('f-persona-area').value), q=norm($('f-persona-buscar').value);
+      const mode=$('f-modalidad').value;
+      const basePeople=(state.data.people||[]);
+
+      const people=basePeople.filter(p=>{
+        if(q) return norm(p.name).includes(q);
+        const matchSite=!p.site || norm(p.site)===siteNorm || norm(p.site)==='ADMIN';
+        const matchArea=!areaNorm || norm(p.area)===areaNorm;
+        return matchSite && matchArea;
+      });
+
+      const useManual=!basePeople.length && !q;
+      $('manual-person-wrap').classList.toggle('hidden',!useManual);
+      $('btn-select-all').classList.toggle('hidden',mode!=='Grupo'||useManual);
+      $('btn-clear-all').classList.toggle('hidden',mode!=='Grupo'||useManual);
+
+      if(useManual){
+        $('responsable-individual').innerHTML=''; $('responsables-grupo').innerHTML='';
+        $('responsable-individual').classList.add('hidden'); $('responsables-grupo').classList.add('hidden');
+        renderSplitPreview(); return;
+      }
+      if(mode==='Individual'){
+        $('responsable-individual').classList.remove('hidden'); $('responsables-grupo').classList.add('hidden');
+        const prev=$('f-responsable')?$('f-responsable').value:'';
+        $('responsable-individual').innerHTML=people.length
+          ?`<select id="f-responsable">${people.map(p=>`<option value="${esc(p.cc)}">${esc(p.name)}${personMeta(p)}</option>`).join('')}</select>`
+          :'<div class="empty">Sin coincidencias para el filtro.</div>';
+        if(prev && $('f-responsable') && Array.from($('f-responsable').options).some(o=>o.value===prev)) $('f-responsable').value=prev;
+      } else {
+        $('responsable-individual').classList.add('hidden'); $('responsables-grupo').classList.remove('hidden');
+        $('responsables-grupo').innerHTML=people.length
+          ?people.map(p=>`<label class="person-check"><input class="f-person" type="checkbox" value="${esc(p.cc)}" ${state.selectedGroup.has(String(p.cc))?'checked':''}><span><b>${esc(p.name)}</b><small>${esc(p.site||'')}${p.site&&p.area?' · ':''}${esc(p.area||'')}</small></span></label>`).join('')
+          :'<div class="empty">Sin coincidencias para el filtro.</div>';
+        document.querySelectorAll('.f-person').forEach(cb=>cb.addEventListener('change',()=>{ if(cb.checked) state.selectedGroup.add(cb.value); else state.selectedGroup.delete(cb.value); renderSplitPreview(); }));
+      }
+      renderSplitPreview();
+    }
+
+    function selectedResponsibles(){
+      if(!$('manual-person-wrap').classList.contains('hidden')){ const cc=$('f-manual-cc').value.trim(), name=$('f-manual-name').value.trim(); return cc?[{cc,name}]:[]; }
+      if($('f-modalidad').value==='Individual') return $('f-responsable')?.value?[$('f-responsable').value]:[];
+      return Array.from(state.selectedGroup);
+    }
+
+    function renderSplitPreview(){
+      const count=selectedResponsibles().length;
+      if($('f-empresa').checked && !count){ $('reparto-preview').textContent='Solicitud enviada para que sea asumida por la empresa (pendiente de revisión de TH).'; return; }
+      if(!count){ $('reparto-preview').textContent='Selecciona o ingresa al menos una persona responsable.'; return; }
+      if(state.data?.isTh){
+        const total=Math.round((Number(selectedItem()?.price)||0)*(Number($('f-cantidad').value)||0));
+        $('reparto-preview').textContent=`Prorrateo preliminar: ${count} persona(s) · ${cop(Math.floor(total/count))} c/u${total%count?' (residuo al guardar)':''}.`;
+      } else {
+        $('reparto-preview').textContent=`Seleccionados: ${count} persona(s) para el reporte.`;
+      }
+    }
+
+    async function submitIncident(event){
+      event.preventDefault(); hideMessage();
+      await callButton($('btn-registrar'),'Guardando…',async()=>{
+        if(!$('f-item').value) throw new Error('Selecciona un ítem válido de la lista del catálogo.');
+        const file=$('f-foto').files[0]; if(!file) throw new Error('Adjunta una foto de evidencia.');
+        const responsibles=selectedResponsibles();
+        if(!responsibles.length && !$('f-empresa').checked) throw new Error('Selecciona o ingresa al menos un responsable.');
+        const photo=await filePayload(file);
+        const result=await rpc('registrarBaja',{ date:$('f-fecha').value, site:$('f-sede').value, area:$('f-area').value, itemId:$('f-item').value, quantity:$('f-cantidad').value, motive:$('f-motivo').value, companyRequest:$('f-empresa').checked, responsibles, photo });
+        toast(`Reporte ${result.id} guardado: ${result.status}.`);
+        state.selectedGroup.clear(); $('form-registro').reset(); $('f-fecha').value=dateToday(); $('f-cantidad').value='1';
+        populateScope(); populateCategories(); renderPeople(); await refreshData();
+      });
+    }
+
+    async function refreshData(){ state.data=await rpc('getAppData'); applyRoleVisibility(); renderRecent(); renderReview(); renderConsents(); }
+    function statusClass(s){ return s==='Aprobada para informar'?'approved':s==='Asumida por empresa'?'company':s==='Anulada'?'void':'pending'; }
+
+    function renderRecent(){
+      const rows=state.data.recent||[], isTh=!!state.data.isTh;
+      if(!rows.length){$('recent-table').innerHTML='<div class="empty">Aún no hay reportes.</div>';return;}
+      $('recent-table').innerHTML=`<div class="table-wrap"><table class="table"><thead><tr><th>Fecha</th><th>Sede / área</th><th>Ítem</th><th>Cantidad</th>${isTh?'<th>Total</th>':''}<th>Responsables</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.site)}<small>${esc(r.area)}</small></td><td>${esc(r.item)}<small>${esc(r.reason)}</small></td><td>${esc(r.quantity)} ${esc(r.unit||'')}</td>${isTh?`<td>${cop(r.total)}</td>`:''}<td>${r.responsibles?.length?r.responsibles.map(p=>`${esc(p.name)}${isTh?' · '+cop(p.amount):''}`).join('<br>'):'—'}</td><td><span class="status ${statusClass(r.status)}">${esc(r.status)}</span></td><td>${r.hasPhoto?`<button class="btn secondary" type="button" onclick="viewEvidence('${esc(r.id)}')">Ver foto</button>`:'—'}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+
+    async function searchReport(){ await callButton($('btn-buscar'),'Consultando…',async()=>{ const r=await rpc('consultarReporte',$('r-cc').value,$('r-inicio').value,$('r-fin').value); state.report=r; renderReport(r); }); }
+    function renderReport(report){
+      const p=report.person, isTh=!!state.data?.isTh;
+      const msg=`Relación de bajas de ${p.name} entre ${report.fromDate} y ${report.toDate}.`;
+      const wa=p.phone?String(p.phone).replace(/\D/g,''):'';
+      const waHref=`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+      const mailHref=`mailto:${encodeURIComponent(p.email||'')}?subject=${encodeURIComponent('Relación de bajas - '+p.name)}&body=${encodeURIComponent(msg)}`;
+      $('report-result').classList.remove('hidden');
+      $('report-result').innerHTML=`<div class="divider"></div><div><b>${esc(p.name)}</b><div class="hint">${esc(p.site)} · ${esc(p.area)}</div></div>${isTh?`<div class="metric-row"><div class="metric"><small>Aprobado para informar</small><strong>${cop(report.totalApproved)}</strong></div><div class="metric"><small>Pendiente de revisión</small><strong>${cop(report.totalPending)}</strong></div><div class="metric"><small>Asumido por empresa</small><strong>${cop(report.totalCompany)}</strong></div></div>`:''}<div class="actions"><button id="btn-pdf" class="btn primary" type="button">Descargar PDF</button><a class="btn green" href="${waHref}" target="_blank" rel="noopener">Preparar WhatsApp</a><a class="btn dark" href="${mailHref}">Preparar correo</a></div>${report.rows?.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Fecha</th><th>Sede / área</th><th>Ítem</th><th>Cantidad</th>${isTh?'<th>Valor asignado</th>':''}<th>Estado</th><th>Foto</th></tr></thead><tbody>${report.rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.site)}<small>${esc(r.area)}</small></td><td>${esc(r.item)}<small>${esc(r.reason)}</small></td><td>${esc(r.quantity)}</td>${isTh?`<td>${cop(r.assigned)}</td>`:''}<td><span class="status ${statusClass(r.status)}">${esc(r.status)}</span></td><td>${r.hasPhoto?`<button class="btn secondary" type="button" onclick="viewEvidence('${esc(r.id)}')">Ver foto</button>`:'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No hay bajas para esta cédula y periodo.</div>'}`;
+      $('btn-pdf').addEventListener('click',downloadReportPdf);
+    }
+
+    async function downloadReportPdf(){ await callButton($('btn-pdf'),'Preparando PDF…',async()=>{ const r=await rpc('generarPdfReporte',state.report.person.cc,state.report.fromDate,state.report.toDate); const bytes=Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0)); downloadBlob(new Blob([bytes],{type:'application/pdf'}),r.fileName); }); }
+
+    function renderReview(){
+      if(!state.data.isTh)return; const rows=state.data.reviewQueue||[];
+      if(!rows.length){$('review-table').innerHTML='<div class="empty">No hay reportes pendientes de revisión.</div>';return;}
+      $('review-table').innerHTML=`<div class="table-wrap"><table class="table"><thead><tr><th>Fecha</th><th>Sede / área</th><th>Ítem / motivo</th><th>Valor</th><th>Responsables</th><th>Solicitud empresa</th><th>Acciones</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.site)}<small>${esc(r.area)}</small></td><td>${esc(r.item)}<small>${esc(r.reason)}</small></td><td>${cop(r.total)}</td><td>${r.responsibles?.length?r.responsibles.map(p=>`${esc(p.name)} · ${cop(p.amount)}`).join('<br>'):'—'}</td><td>${r.companyRequest?'Sí':'No'}</td><td><div class="actions"><button class="btn primary" type="button" onclick="reviewIncident('${esc(r.id)}','confirmar')">${r.companyRequest?'Asignar a responsables':'Aprobar para informar'}</button>${r.companyRequest?`<button class="btn secondary" type="button" onclick="reviewIncident('${esc(r.id)}','empresa')">Asumir empresa</button>`:''}<button class="btn secondary" type="button" onclick="reviewIncident('${esc(r.id)}','anular')">Anular</button></div>${r.hasPhoto?`<button class="btn secondary" type="button" style="margin-top:6px" onclick="viewEvidence('${esc(r.id)}')">Ver evidencia</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+
+    async function reviewIncident(id,decision){
+      let note=''; if(decision==='anular'){ note=window.prompt('Motivo de anulación (mínimo 5 caracteres):')||''; if(note.trim().length<5){toast('Motivo muy corto.','error');return;} }
+      await rpc('revisarBaja',id,decision,note.trim()); toast('Revisión guardada.'); await refreshData();
+    }
+
+    async function submitConsent(e){ e.preventDefault(); await callButton($('btn-autorizacion'),'Guardando…',async()=>{ const dec=$('a-decision').value, file=$('a-evidencia').files[0]; if(dec==='Autorizada'&&!file)throw new Error('Adjunta el soporte firmado.'); const ev=file?await filePayload(file):null; const r=await rpc('registrarAutorizacion',{cc:$('a-cc').value,fromDate:$('a-inicio').value,toDate:$('a-fin').value,decision:dec,installments:$('a-cuotas').value,evidence:ev,notes:$('a-notas').value}); toast(`Respuesta registrada. Valor aprobado: ${cop(r.amount)}.`); $('form-autorizacion').reset(); $('a-decision').value='Autorizada'; $('a-evidencia').required=true; await refreshData(); }); }
+    async function generateUserKey(e){ e.preventDefault(); await callButton($('btn-user-key'),'Generando…',async()=>{ const r=await rpc('generarClaveUsuario',$('u-email').value); const p=$('user-key-result'); p.className='notice'; p.textContent=`Clave para ${r.usuario}: ${r.code} · No volverá a mostrarse.`; }); }
+    function renderConsents(){ if(!state.data.isTh)return; const rows=state.data.consents||[]; $('consents-table').innerHTML=rows.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Colaborador</th><th>Periodo</th><th>Valor autorizado</th><th>Cuotas</th><th>Estado</th><th>Soporte</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.fromDate)} a ${esc(r.toDate)}</td><td>${cop(r.amount)}</td><td>${esc(r.installments)}</td><td><span class="status ${r.status==='Autorizada'?'approved':'void'}">${esc(r.status)}</span></td><td>${r.evidence?`<button class="btn secondary" type="button" onclick="viewConsentEvidence('${esc(r.id)}')">Ver soporte</button>`:'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Aún no hay respuestas registradas.</div>'; }
+    async function exportPayroll(){ await callButton($('btn-exportar'),'Preparando archivo…',async()=>{ const rows=await rpc('obtenerNominaAutorizada'); if(!rows?.length)throw new Error('No hay autorizaciones vigentes.'); const lines=[['CC','Nombre','Fecha_Inicio','Fecha_Fin','Valor_Autorizado','Cuotas','Numero_Cuota','Valor_Cuota'].join(',')]; rows.forEach(r=>r.parts.forEach((amt,i)=>lines.push([r.cc,r.name,r.fromDate,r.toDate,r.amount,r.installments,i+1,amt].map(csv).join(',')))); downloadBlob(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),`Nomina_Bajas_Autorizadas_${dateToday()}.csv`); toast('Archivo descargado.'); }); }
+
+    async function viewEvidence(id){ try{showEvidence(await rpc('obtenerEvidencia',id));}catch(e){toast(e.message,'error');} }
+    async function viewConsentEvidence(id){ try{showEvidence(await rpc('obtenerSoporteAutorizacion',id));}catch(e){toast(e.message,'error');} }
+    function showEvidence(r){ $('photo-title').textContent=r.name; if(r.mimeType==='application/pdf'){$('photo-image').classList.add('hidden');$('photo-pdf').classList.remove('hidden');$('photo-pdf').src=`data:application/pdf;base64,${r.base64}`;}else{$('photo-pdf').classList.add('hidden');$('photo-pdf').src='';$('photo-image').classList.remove('hidden');$('photo-image').src=`data:${r.mimeType};base64,${r.base64}`;} $('photo-dialog').showModal(); }
+
+    document.addEventListener('DOMContentLoaded',()=>{ $('form-login').addEventListener('submit',submitLogin); $('btn-logout').addEventListener('click',logout); bindNavigation(); loadApp(); });
+  </script>
+</body>
+</html>
