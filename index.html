@@ -19,6 +19,7 @@
     .status{display:inline-block;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:700;background:#f0eeeb;color:#42464d}.status.pending{background:#fff2d9;color:#805100}.status.approved{background:#e7f5ed;color:#12633d}.status.company{background:#e9f0ff;color:#244d91}.status.void{background:#f4e8e8;color:#7d3030}
     .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}.table{border-collapse:collapse;width:100%;min-width:780px;font-size:12px}.table th{text-align:left;background:#f8f6f3;color:#51565f;font-size:10px;text-transform:uppercase;letter-spacing:.04em}.table td,.table th{padding:10px;border-bottom:1px solid #eeeae6;vertical-align:top}.table tr:last-child td{border-bottom:0}.table td small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.metric-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.metric{border:1px solid var(--line);border-radius:10px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:20px;display:block;margin-top:3px}.empty{padding:24px;color:var(--muted);text-align:center;background:#fbfaf8;border-radius:8px;font-size:13px}.hidden{display:none!important}.divider{border:0;border-top:1px solid #eeeae6;margin:20px 0}.inline{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.inline .field{flex:1;min-width:150px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
     .toast{position:fixed;right:18px;bottom:18px;max-width:360px;background:#25282e;color:white;padding:12px 16px;border-radius:9px;box-shadow:0 8px 32px #0003;z-index:20;font-size:13px}.toast.error{background:#9e040d}.toast.ok{background:#147a51}dialog{border:0;border-radius:12px;padding:14px;max-width:min(92vw,850px);max-height:92vh;box-shadow:0 20px 70px #0005}dialog::backdrop{background:#111b}dialog img{max-width:100%;max-height:80vh;display:block}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.cam-preview{width:100%;max-height:60vh;border-radius:10px;background:#111}.photo-thumb{margin-top:10px;width:190px;max-width:100%;border-radius:9px;border:1px solid var(--line);display:block}
+    .sig-wrap{border:1px dashed #bdb7b0;border-radius:10px;background:#fff;padding:8px;max-width:440px}.sig-pad{width:100%;height:140px;display:block;touch-action:none;cursor:crosshair;background:#fcfbfa;border-radius:6px}.aut-link-box{margin-top:8px;padding:9px 11px;border-radius:8px;background:#f4f8ff;border:1px solid #c9dbf7;font-size:12px;word-break:break-all}.aut-legal{background:#faf8f5;border:1px solid var(--line);border-radius:10px;padding:14px;font-size:13px;line-height:1.5;margin:14px 0}.cuota-pills{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.cuota-pill{flex:1;min-width:120px;border:1px solid #d4d3d1;border-radius:9px;padding:10px;text-align:center;background:#fff;cursor:pointer}.cuota-pill.active{border-color:var(--red);background:#fff3f4;color:var(--red-dark);font-weight:700}.cuota-pill small{display:block;color:var(--muted);font-weight:400;font-size:11px;margin-top:2px}.btn.wa{background:#18864b;color:#fff}.btn.wa:hover{background:#126e3d}
     @media(max-width:720px){main{padding:0 11px 35px;margin-top:13px}.panel{padding:16px}.field,.field.third,.field.quarter{grid-column:1/-1}.metric-row{grid-template-columns:1fr}.brand h1{font-size:17px}.session{font-size:11px}}
   </style>
 </head>
@@ -40,6 +41,17 @@
           <div class="field full"><button id="btn-login" class="btn primary" type="submit">Ingresar</button></div>
         </div>
       </form>
+    </div>
+
+    <div id="aut-portal" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0 0 4px">Autorización de descuento al trabajador</h2>
+          <p class="sub" style="margin:0">TANUKI FOODS S.A.S. · NIT 901.843.592-4 · Ajisen Ramen</p>
+        </div>
+        <span id="aut-status-badge" class="status pending">Cargando…</span>
+      </div>
+      <div id="aut-body" style="margin-top:16px"></div>
     </div>
 
     <div id="app" class="hidden">
@@ -132,6 +144,22 @@
 
       <section id="view-revision" class="view hidden th-only">
         <div class="panel"><h2>Revisión de reportes</h2><p class="sub">Confirma los reportes que pasan a información del colaborador, acepta las solicitudes que asumirá la empresa o anula un registro indicando el motivo.</p><div id="review-table"></div></div>
+        <div class="panel">
+          <h2>Consolidado por colaborador (envío y autorizaciones)</h2>
+          <p class="sub">Agrupa las bajas por responsable para descargar la autorización oficial en PDF (Tanuki Foods), exportar el consolidado en CSV o generar un enlace directo para que el colaborador revise, elija cuotas (1 a 3) y firme electrónicamente.</p>
+          <div class="inline">
+            <div class="field"><label for="rev-inicio">Fecha inicial</label><input id="rev-inicio" type="date"></div>
+            <div class="field"><label for="rev-fin">Fecha final</label><input id="rev-fin" type="date"></div>
+            <div class="field"><label for="rev-sede">Sede</label><select id="rev-sede"><option value="TODAS">Todas</option></select></div>
+            <div class="field"><label for="rev-cuotas">Cuotas PDF</label><select id="rev-cuotas"><option value="1">1 cuota</option><option value="2">2 cuotas</option><option value="3">3 cuotas</option></select></div>
+            <button id="btn-consolidado" class="btn primary" type="button">Consultar consolidado</button>
+            <button id="btn-consolidado-csv" class="btn dark hidden" type="button">Exportar CSV</button>
+          </div>
+          <label class="choice" style="margin-top:10px"><input id="rev-incluir-pend" type="checkbox"><span>Incluir reportes pendientes de revisión en la vista previa (los enlaces de autorización solo incluyen bajas aprobadas).</span></label>
+          <div id="consolidado-resumen" class="hidden"></div>
+          <div id="consolidado-table" style="margin-top:10px"></div>
+          <div id="consolidado-link-box" class="aut-link-box hidden"></div>
+        </div>
       </section>
 
       <section id="view-nomina" class="view hidden th-only">
@@ -410,7 +438,7 @@
     function showLogin(err='') { $('startup').classList.remove('hidden'); $('app').classList.add('hidden'); $('btn-logout').classList.add('hidden'); $('session').textContent='Acceso protegido'; $('login-error').textContent=err; $('login-error').classList.toggle('hidden',!err); }
     async function submitLogin(e){ e.preventDefault(); try{ await callButton($('btn-login'),'Ingresando…',async()=>{ const r=await publicRpc('iniciarSesion',$('login-email').value.trim(),$('login-code').value); state.token=r.token; saveToken(state.token); $('login-code').value=''; $('login-error').classList.add('hidden'); await loadApp(); }); }catch(err){showLogin(err?.message||'No fue posible iniciar sesión.');} }
     function logout(){ state.token=''; state.data=null; state.report=null; state.selectedGroup.clear(); state.capturedPhoto=null; state.photoProcessing=null; saveToken(''); $('form-login').reset(); showLogin(''); }
-    function setDefaultDates(){ $('f-fecha').value=dateToday(); $('r-inicio').value=dateMonthStart(); $('r-fin').value=dateToday(); $('a-inicio').value=dateMonthStart(); $('a-fin').value=dateToday(); }
+    function setDefaultDates(){ $('f-fecha').value=dateToday(); $('r-inicio').value=dateMonthStart(); $('r-fin').value=dateToday(); $('a-inicio').value=dateMonthStart(); $('a-fin').value=dateToday(); if($('rev-inicio')){$('rev-inicio').value=dateMonthStart();$('rev-fin').value=dateToday();} }
 
     function setPhotoPreview(dataUrl, label){
       const img = $('f-foto-preview');
@@ -568,6 +596,8 @@
       $('a-decision').addEventListener('change',()=>{$('a-evidencia').required=$('a-decision').value==='Autorizada';});
       $('btn-exportar').addEventListener('click',exportPayroll);
       $('form-user-access').addEventListener('submit',generateUserKey);
+      if ($('btn-consolidado')) $('btn-consolidado').addEventListener('click',loadConsolidado);
+      if ($('btn-consolidado-csv')) $('btn-consolidado-csv').addEventListener('click',exportConsolidadoCsv);
     }
 
     function getPeopleAreasForSite(siteNorm){
@@ -594,6 +624,9 @@
     function populateScope(){
       const site=$('f-sede');
       site.innerHTML=(state.data.sites||[]).map(r=>`<option value="${esc(r.Sede)}">${esc(r.Sede)}</option>`).join('');
+      if ($('rev-sede')) {
+        $('rev-sede').innerHTML='<option value="TODAS">Todas</option>'+(state.data.sites||[]).map(r=>`<option value="${esc(r.Sede)}">${esc(r.Sede)}</option>`).join('');
+      }
       if(state.data.user.site!=='*' && Array.from(site.options).some(o=>norm(o.value)===norm(state.data.user.site))) {
         site.value = Array.from(site.options).find(o=>norm(o.value)===norm(state.data.user.site)).value;
       }
@@ -912,7 +945,445 @@
     async function viewConsentEvidence(id){ try{showEvidence(await rpc('obtenerSoporteAutorizacion',id));}catch(e){toast(e.message,'error');} }
     function showEvidence(r){ $('photo-title').textContent=r.name; if(r.mimeType==='application/pdf'){$('photo-image').classList.add('hidden');$('photo-pdf').classList.remove('hidden');$('photo-pdf').src=`data:application/pdf;base64,${r.base64}`;}else{$('photo-pdf').classList.add('hidden');$('photo-pdf').src='';$('photo-image').classList.remove('hidden');$('photo-image').src=`data:${r.mimeType};base64,${r.base64}`;} $('photo-dialog').showModal(); }
 
-    document.addEventListener('DOMContentLoaded',()=>{ $('form-login').addEventListener('submit',submitLogin); $('btn-logout').addEventListener('click',logout); bindNavigation(); loadApp(); });
+    /* ======================= CONSOLIDADO TH Y AUTORIZACIONES PDF ======================= */
+
+    function downloadBase64Pdf(base64, fileName) {
+      const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+      downloadBlob(new Blob([bytes], { type: 'application/pdf' }), fileName || 'Autorizacion_Descuento.pdf');
+    }
+
+    function distributeCopLocal(total, count) {
+      const t = Math.round(Number(total) || 0);
+      const c = Math.max(1, Number(count) || 1);
+      const base = Math.floor(t / c);
+      const rem = t - base * c;
+      const parts = [];
+      for (let i = 0; i < c; i++) parts.push(base + (i < rem ? 1 : 0));
+      return parts;
+    }
+
+    async function loadConsolidado() {
+      await callButton($('btn-consolidado'), 'Consultando…', async () => {
+        const res = await rpc(
+          'obtenerConsolidadoColaboradores',
+          $('rev-inicio').value,
+          $('rev-fin').value,
+          $('rev-sede').value,
+          $('rev-incluir-pend').checked
+        );
+        state.consolidado = res;
+        renderConsolidado(res);
+      });
+    }
+
+    function authStatusBadgeClass(s) {
+      if (s === 'Autorizada') return 'approved';
+      if (s === 'Rechazada') return 'void';
+      if (s === 'Enlace enviado') return 'company';
+      return 'pending';
+    }
+
+    function buildShareMessage(rec, fromDate, toDate) {
+      const base = `Hola ${rec.name}, te compartimos la relación de bajas del periodo ${fromDate} a ${toDate} por un valor de ${cop(rec.totalApproved || rec.totalFinal)}.`;
+      if (rec.authLink) {
+        return `${base} Por favor revisa el detalle, elige si deseas diferirlo en 1, 2 o 3 cuotas y registra tu autorización aquí: ${rec.authLink}`;
+      }
+      return `${base} Adjuntamos el documento de autorización de descuento en PDF para tu revisión y firma (puedes elegir hasta 3 cuotas).`;
+    }
+
+    function renderConsolidado(res) {
+      const summary = $('consolidado-resumen');
+      const wrap = $('consolidado-table');
+      const csvBtn = $('btn-consolidado-csv');
+      $('consolidado-link-box').classList.add('hidden');
+
+      if (!res || !res.rows || !res.rows.length) {
+        summary.classList.add('hidden');
+        csvBtn.classList.add('hidden');
+        wrap.innerHTML = '<div class="empty">No hay bajas para los filtros seleccionados.</div>';
+        return;
+      }
+
+      summary.classList.remove('hidden');
+      csvBtn.classList.remove('hidden');
+      summary.innerHTML = `
+        <div class="metric-row">
+          <div class="metric"><small>Colaboradores en el periodo</small><strong>${res.totalCollaborators}</strong></div>
+          <div class="metric"><small>Total consolidado a gestionar</small><strong>${cop(res.grandTotal)}</strong></div>
+          <div class="metric"><small>Periodo consultado</small><strong style="font-size:15px">${esc(res.fromDate)} a ${esc(res.toDate)}</strong></div>
+        </div>`;
+
+      wrap.innerHTML = `
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Colaborador</th>
+                <th>Ítems</th>
+                <th>Cantidad</th>
+                <th>Total a pagar</th>
+                <th>Estado autorización</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${res.rows.map(r => {
+                const msg = buildShareMessage(r, res.fromDate, res.toDate);
+                const phone = String(r.phone || '').replace(/\D/g, '');
+                const waHref = `https://wa.me/${phone.length === 10 ? '57' + phone : phone}?text=${encodeURIComponent(msg)}`;
+                const mailHref = `mailto:${encodeURIComponent(r.email || '')}?subject=${encodeURIComponent('Autorización descuento bajas - ' + r.name)}&body=${encodeURIComponent(msg)}`;
+                const detalleItems = r.items.map(it => `${esc(it.item)} (${it.quantity})`).join(' · ');
+                const canLink = r.totalApproved > 0;
+                return `
+                  <tr>
+                    <td>
+                      <b>${esc(r.name)}</b>
+                      <small>CC ${esc(r.cc)} · ${esc(r.site)} · ${esc(r.area)}</small>
+                    </td>
+                    <td>${r.itemsCount}<small>${detalleItems}</small></td>
+                    <td>${esc(r.totalQty)}</td>
+                    <td>
+                      <b>${cop(r.totalFinal)}</b>
+                      ${r.totalPending > 0 ? `<small>Aprobado: ${cop(r.totalApproved)} · Pend.: ${cop(r.totalPending)}</small>` : ''}
+                    </td>
+                    <td>
+                      <span class="status ${authStatusBadgeClass(r.authStatus)}">${esc(r.authStatus)}</span>
+                      ${r.installments ? `<small>${r.installments} cuota(s)</small>` : ''}
+                      ${r.authExpires ? `<small>Vence: ${esc(r.authExpires)}</small>` : ''}
+                    </td>
+                    <td>
+                      <div class="actions">
+                        <button class="btn primary sm" type="button" onclick="downloadAuthPdf('${esc(r.cc)}', this)">PDF autorización</button>
+                        ${canLink ? `<button class="btn dark sm" type="button" onclick="generateAuthLink('${esc(r.cc)}', this)">${r.authLink ? 'Ver enlace' : 'Generar enlace'}</button>` : ''}
+                        <a class="btn wa sm" href="${waHref}" target="_blank" rel="noopener">WhatsApp</a>
+                        <a class="btn secondary sm" href="${mailHref}">Correo</a>
+                      </div>
+                    </td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    async function downloadAuthPdf(cc, btn) {
+      const work = async () => {
+        const r = await rpc(
+          'generarPdfAutorizacion',
+          cc,
+          $('rev-inicio').value,
+          $('rev-fin').value,
+          $('rev-cuotas').value,
+          $('rev-incluir-pend').checked
+        );
+        downloadBase64Pdf(r.base64, r.fileName);
+        toast('PDF de autorización descargado.');
+      };
+      if (btn) await callButton(btn, 'Generando…', work);
+      else await work();
+    }
+
+    async function generateAuthLink(cc, btn) {
+      await callButton(btn, 'Generando…', async () => {
+        const r = await rpc('crearEnlaceAutorizacion', cc, $('rev-inicio').value, $('rev-fin').value);
+        const box = $('consolidado-link-box');
+        const msg = `Hola ${r.person.name}, revisa tus bajas aprobadas del periodo ${$('rev-inicio').value} a ${$('rev-fin').value} (${cop(r.amount)}), elige de 1 a 3 cuotas y registra tu autorización aquí: ${r.url}`;
+        const phone = String(r.person.phone || '').replace(/\D/g, '');
+        const waHref = `https://wa.me/${phone.length === 10 ? '57' + phone : phone}?text=${encodeURIComponent(msg)}`;
+        const mailHref = `mailto:${encodeURIComponent(r.person.email || '')}?subject=${encodeURIComponent('Autorización descuento bajas - ' + r.person.name)}&body=${encodeURIComponent(msg)}`;
+
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <div><b>Enlace generado para ${esc(r.person.name)}</b> (válido hasta ${esc(r.expires)} · ${cop(r.amount)}):</div>
+          <div style="margin:6px 0"><code>${esc(r.url)}</code></div>
+          <div class="actions">
+            <button class="btn primary sm" type="button" onclick="copyTextValue(${JSON.stringify(r.url).replace(/"/g, '&quot;')})">Copiar enlace</button>
+            <a class="btn wa sm" href="${waHref}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+            <a class="btn dark sm" href="${mailHref}">Enviar por correo</a>
+          </div>`;
+
+        if (state.consolidado && state.consolidado.rows) {
+          const hit = state.consolidado.rows.find(x => String(x.cc) === String(cc));
+          if (hit) {
+            hit.authLink = r.url;
+            hit.authExpires = r.expires;
+            if (hit.authStatus === 'Sin autorización') hit.authStatus = 'Enlace enviado';
+          }
+        }
+        toast('Enlace de autorización listo para compartir.');
+      });
+    }
+
+    async function copyTextValue(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Enlace copiado al portapapeles.');
+      } catch (e) {
+        window.prompt('Copia el enlace:', text);
+      }
+    }
+
+    function exportConsolidadoCsv() {
+      const res = state.consolidado;
+      if (!res || !res.rows || !res.rows.length) {
+        toast('Consulta primero un periodo con datos.', 'error');
+        return;
+      }
+      const lines = [['CC', 'Nombre', 'Sede', 'Area', 'Correo', 'Telefono', 'Cantidad_Items', 'Valor_Aprobado', 'Valor_Pendiente', 'Total_Final', 'Estado_Autorizacion', 'Cuotas', 'Enlace_Autorizacion'].join(',')];
+      res.rows.forEach(r => {
+        lines.push([
+          r.cc, r.name, r.site, r.area, r.email, r.phone,
+          r.itemsCount, r.totalApproved, r.totalPending, r.totalFinal,
+          r.authStatus, r.installments || '', r.authLink || ''
+        ].map(csv).join(','));
+      });
+      downloadBlob(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), `Consolidado_Bajas_${res.fromDate}_${res.toDate}.csv`);
+      toast('CSV consolidado descargado.');
+    }
+
+    /* ======================= PORTAL DE AUTO-AUTORIZACIÓN (COLABORADOR) ======================= */
+
+    const autState = { token: '', data: null, decision: 'Autorizada', installments: 1, hasSignature: false };
+
+    function detectAutToken() {
+      if (window.__AUT_TOKEN__) return Promise.resolve(String(window.__AUT_TOKEN__).trim());
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const t = sp.get('aut');
+        if (t) return Promise.resolve(t.trim());
+      } catch (e) {}
+      if (typeof google !== 'undefined' && google.script && google.script.url && google.script.url.getLocation) {
+        return new Promise(res => {
+          try {
+            google.script.url.getLocation(loc => res((loc && loc.parameter && loc.parameter.aut) ? String(loc.parameter.aut).trim() : ''));
+          } catch (e) { res(''); }
+        });
+      }
+      return Promise.resolve('');
+    }
+
+    async function initAutPortal(token) {
+      autState.token = token;
+      $('startup').classList.add('hidden');
+      $('app').classList.add('hidden');
+      $('btn-logout').classList.add('hidden');
+      $('aut-portal').classList.remove('hidden');
+      $('session').textContent = 'Revisión de autorización';
+      try {
+        const data = await publicRpc('obtenerSolicitudAutorizacion', token);
+        autState.data = data;
+        renderAutPortal(data);
+      } catch (e) {
+        $('aut-status-badge').className = 'status void';
+        $('aut-status-badge').textContent = 'Enlace no válido';
+        $('aut-body').innerHTML = `<div class="notice error">${esc(e?.message || 'No fue posible abrir esta solicitud.')}</div>`;
+      }
+    }
+
+    function renderAutPortal(d) {
+      const badge = $('aut-status-badge');
+      const body = $('aut-body');
+
+      if (d.status !== 'Pendiente') {
+        badge.className = 'status ' + (d.status === 'Autorizada' ? 'approved' : 'void');
+        badge.textContent = d.status;
+        body.innerHTML = `
+          <div class="notice">
+            Esta solicitud para <b>${esc(d.person.name)}</b> (periodo ${esc(d.fromDate)} a ${esc(d.toDate)}) ya fue respondida el ${esc(d.fechaRespuesta || '—')} con estado <b>${esc(d.status)}</b>${d.cuotasElegidas ? ` en <b>${d.cuotasElegidas} cuota(s)</b>` : ''}.
+          </div>`;
+        return;
+      }
+
+      if (d.expired) {
+        badge.className = 'status void';
+        badge.textContent = 'Enlace vencido';
+        body.innerHTML = '<div class="notice error">Este enlace ya venció. Por favor solicita uno nuevo al área de Talento Humano.</div>';
+        return;
+      }
+
+      badge.className = 'status pending';
+      badge.textContent = 'Pendiente de tu respuesta';
+
+      const rowsHtml = d.rows.map(r => `
+        <tr>
+          <td>${esc(r.date)}</td>
+          <td>${esc(r.item)}${r.modalidad === 'Grupo' ? '<small>Valor prorrateado entre grupo</small>' : ''}</td>
+          <td>${esc(r.quantity)} ${esc(r.unit || 'Und')}</td>
+          <td style="text-align:right"><b>${cop(r.assigned)}</b></td>
+        </tr>`).join('');
+
+      const cuotaCards = [1, 2, 3].map(n => {
+        const parts = distributeCopLocal(d.total, n);
+        const detail = n === 1 ? 'Un solo descuento' : parts.map((v, i) => `C${i + 1}: ${cop(v)}`).join(' · ');
+        return `<button type="button" class="cuota-pill ${n === autState.installments ? 'active' : ''}" data-cuota="${n}">${n} ${n === 1 ? 'cuota' : 'cuotas'}<small>${detail}</small></button>`;
+      }).join('');
+
+      body.innerHTML = `
+        <div class="grid">
+          <div class="field"><label>Colaborador</label><div class="totals" style="background:#faf8f5;border-color:var(--line)"><span>${esc(d.person.name)}</span><small style="color:var(--muted)">CC ${esc(d.person.cc)}</small></div></div>
+          <div class="field"><label>Periodo reportado</label><div class="totals" style="background:#faf8f5;border-color:var(--line)"><span>${esc(d.periodoLabel)}</span><small style="color:var(--muted)">${esc(d.fromDate)} a ${esc(d.toDate)}</small></div></div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table" style="min-width:480px">
+            <thead><tr><th>Fecha</th><th>Elemento</th><th>Cantidad</th><th style="text-align:right">Pagar final</th></tr></thead>
+            <tbody>
+              ${rowsHtml}
+              <tr style="background:#fbf5f4;font-weight:700"><td colspan="3">Total general</td><td style="text-align:right">${cop(d.total)}</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="aut-legal">
+          <b>Constancia de autorización:</b><br>
+          Autorizo a la empresa <b>TANUKI FOODS S.A.S.</b>, identificada con <b>NIT No. 901.843.592-4</b>, el descuento de mi salario por la suma de <b>${esc(d.totalLetras)} PESOS M/CTE (${cop(d.total)})</b> iniciando en el mes de <b>${esc(d.mesInicio)}</b>. En caso de retiro o terminación anticipada de contrato, autorizo descontar de mi liquidación los saldos que resulten insolutos por estos conceptos.
+        </div>
+
+        <form id="form-aut-respuesta">
+          <div class="field full" style="margin-bottom:12px">
+            <label>¿Cuál es tu decisión?</label>
+            <div class="actions">
+              <label class="choice" style="flex:1;min-width:200px"><input type="radio" name="aut-dec" value="Autorizada" checked><span><b>Autorizo el descuento</b></span></label>
+              <label class="choice" style="flex:1;min-width:200px;background:#fff5f5;border-color:#efc0c4"><input type="radio" name="aut-dec" value="Rechazada"><span><b>No autorizo / Solicitar revisión</b></span></label>
+            </div>
+          </div>
+
+          <div id="aut-cuotas-wrap" class="field full" style="margin-bottom:14px">
+            <label>Elige el número de cuotas (máximo 3)</label>
+            <div class="cuota-pills">${cuotaCards}</div>
+            <label style="margin-top:12px">Firma digital (opcional: dibuja con tu dedo o mouse)</label>
+            <div class="sig-wrap">
+              <canvas id="aut-sig-pad" class="sig-pad" width="420" height="140"></canvas>
+              <div class="actions" style="margin-top:6px"><button type="button" class="btn secondary sm" id="btn-sig-clear">Limpiar firma</button></div>
+            </div>
+            <label class="choice" style="margin-top:12px;background:#eef8f2;border-color:#b9dfc8">
+              <input id="aut-acepto" type="checkbox" required>
+              <span>Confirmo que leí el detalle anterior y autorizo el descuento bajo las condiciones indicadas.</span>
+            </label>
+          </div>
+
+          <div class="field full" style="margin-bottom:14px">
+            <label for="aut-notas">Observaciones <span id="aut-notas-hint" style="font-weight:400;color:var(--muted)">(opcional; obligatorio si solicitas revisión)</span></label>
+            <textarea id="aut-notas" maxlength="600" placeholder="Escribe un comentario si tienes alguna duda o aclaración…"></textarea>
+          </div>
+
+          <div class="actions">
+            <button id="btn-aut-enviar" class="btn primary" type="submit">Confirmar y enviar respuesta</button>
+          </div>
+        </form>`;
+
+      document.querySelectorAll('.cuota-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          autState.installments = Number(btn.dataset.cuota) || 1;
+          document.querySelectorAll('.cuota-pill').forEach(p => p.classList.toggle('active', p === btn));
+        });
+      });
+
+      document.querySelectorAll('input[name="aut-dec"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          autState.decision = radio.value;
+          const isAuth = autState.decision === 'Autorizada';
+          $('aut-cuotas-wrap').classList.toggle('hidden', !isAuth);
+          $('aut-acepto').required = isAuth;
+          $('aut-notas').required = !isAuth;
+        });
+      });
+
+      initSigPad();
+      $('form-aut-respuesta').addEventListener('submit', submitAutDecision);
+    }
+
+    function initSigPad() {
+      const canvas = $('aut-sig-pad');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#1d222b';
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      autState.hasSignature = false;
+      let drawing = false;
+
+      const pos = e => {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (cx - rect.left) * (canvas.width / rect.width),
+          y: (cy - rect.top) * (canvas.height / rect.height)
+        };
+      };
+      const start = e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+      const move = e => { if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); autState.hasSignature = true; e.preventDefault(); };
+      const end = () => { drawing = false; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      window.addEventListener('touchend', end);
+
+      $('btn-sig-clear').addEventListener('click', () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        autState.hasSignature = false;
+      });
+    }
+
+    async function submitAutDecision(e) {
+      e.preventDefault();
+      await callButton($('btn-aut-enviar'), 'Registrando respuesta…', async () => {
+        const isAuth = autState.decision === 'Autorizada';
+        if (isAuth && !$('aut-acepto').checked) throw new Error('Marca la casilla de confirmación para autorizar.');
+        const notes = $('aut-notas').value.trim();
+        if (!isAuth && notes.length < 5) throw new Error('Indica brevemente el motivo de tu solicitud de revisión.');
+
+        let signatureDataUrl = '';
+        if (isAuth && autState.hasSignature && $('aut-sig-pad')) {
+          signatureDataUrl = $('aut-sig-pad').toDataURL('image/png');
+        }
+
+        const r = await publicRpc('responderAutorizacionLink', autState.token, {
+          decision: autState.decision,
+          installments: autState.installments,
+          notes,
+          signatureDataUrl
+        });
+
+        const badge = $('aut-status-badge');
+        badge.className = 'status ' + (r.decision === 'Autorizada' ? 'approved' : 'void');
+        badge.textContent = r.decision;
+
+        const cuotaInfo = r.decision === 'Autorizada'
+          ? ` en <b>${r.installments} cuota(s)</b> (${r.parts.map((v, i) => `Cuota ${i + 1}: ${cop(v)}`).join(' · ')})`
+          : '';
+        $('aut-body').innerHTML = `
+          <div class="notice ${r.decision === 'Autorizada' ? '' : 'error'}">
+            <b>¡Respuesta registrada exitosamente!</b><br>
+            Código: <b>${esc(r.id)}</b> · Estado: <b>${esc(r.decision)}</b>${cuotaInfo}.<br>
+            Fecha y hora: ${esc(r.fechaRespuesta)}.
+          </div>
+          ${r.pdfBase64 ? `<div class="actions"><button id="btn-aut-dl-pdf" class="btn primary" type="button">Descargar mi autorización firmada (PDF)</button></div>` : ''}`;
+
+        if (r.pdfBase64) {
+          $('btn-aut-dl-pdf').addEventListener('click', () => downloadBase64Pdf(r.pdfBase64, r.fileName));
+          downloadBase64Pdf(r.pdfBase64, r.fileName);
+        }
+        toast('Respuesta enviada a Talento Humano.');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const autTok = await detectAutToken();
+      if (autTok) {
+        initAutPortal(autTok);
+        return;
+      }
+      $('form-login').addEventListener('submit', submitLogin);
+      $('btn-logout').addEventListener('click', logout);
+      bindNavigation();
+      loadApp();
+    });
   </script>
 </body>
 </html>
