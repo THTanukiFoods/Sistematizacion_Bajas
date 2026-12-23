@@ -18,7 +18,7 @@
     .btn{border:0;border-radius:8px;padding:10px 15px;font-weight:700;font-size:13px}.btn.primary{background:var(--red);color:#fff}.btn.primary:hover{background:#bd0914}.btn.secondary{background:#f0eeeb;color:#333;border:1px solid #ddd8d1}.btn.green{background:var(--green);color:white}.btn.dark{background:#282b31;color:white}.btn.sm{padding:6px 10px;font-size:11px}.btn:disabled{opacity:.55;cursor:wait}.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
     .status{display:inline-block;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:700;background:#f0eeeb;color:#42464d}.status.pending{background:#fff2d9;color:#805100}.status.approved{background:#e7f5ed;color:#12633d}.status.company{background:#e9f0ff;color:#244d91}.status.void{background:#f4e8e8;color:#7d3030}
     .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}.table{border-collapse:collapse;width:100%;min-width:780px;font-size:12px}.table th{text-align:left;background:#f8f6f3;color:#51565f;font-size:10px;text-transform:uppercase;letter-spacing:.04em}.table td,.table th{padding:10px;border-bottom:1px solid #eeeae6;vertical-align:top}.table tr:last-child td{border-bottom:0}.table td small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.metric-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.metric{border:1px solid var(--line);border-radius:10px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:20px;display:block;margin-top:3px}.empty{padding:24px;color:var(--muted);text-align:center;background:#fbfaf8;border-radius:8px;font-size:13px}.hidden{display:none!important}.divider{border:0;border-top:1px solid #eeeae6;margin:20px 0}.inline{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.inline .field{flex:1;min-width:150px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-    .toast{position:fixed;right:18px;bottom:18px;max-width:360px;background:#25282e;color:white;padding:12px 16px;border-radius:9px;box-shadow:0 8px 32px #0003;z-index:20;font-size:13px}.toast.error{background:#9e040d}.toast.ok{background:#147a51}dialog{border:0;border-radius:12px;padding:12px;max-width:min(92vw,850px);max-height:92vh;box-shadow:0 20px 70px #0005}dialog::backdrop{background:#111b}dialog img{max-width:100%;max-height:80vh;display:block}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .toast{position:fixed;right:18px;bottom:18px;max-width:360px;background:#25282e;color:white;padding:12px 16px;border-radius:9px;box-shadow:0 8px 32px #0003;z-index:20;font-size:13px}.toast.error{background:#9e040d}.toast.ok{background:#147a51}dialog{border:0;border-radius:12px;padding:14px;max-width:min(92vw,850px);max-height:92vh;box-shadow:0 20px 70px #0005}dialog::backdrop{background:#111b}dialog img{max-width:100%;max-height:80vh;display:block}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.cam-preview{width:100%;max-height:60vh;border-radius:10px;background:#111}.photo-thumb{margin-top:10px;width:190px;max-width:100%;border-radius:9px;border:1px solid var(--line);display:block}
     @media(max-width:720px){main{padding:0 11px 35px;margin-top:13px}.panel{padding:16px}.field,.field.third,.field.quarter{grid-column:1/-1}.metric-row{grid-template-columns:1fr}.brand h1{font-size:17px}.session{font-size:11px}}
   </style>
 </head>
@@ -54,7 +54,7 @@
         <div class="panel">
           <h2>Registrar baja de ítem</h2>
           <p class="sub">Indica el área del incidente, escribe para buscar el ítem en el catálogo y selecciona los responsables por área activa.</p>
-          <form id="form-registro">
+          <form id="form-registro" novalidate>
             <div class="grid">
               <div class="field third"><label for="f-fecha">Fecha de la baja</label><input id="f-fecha" type="date" required></div>
               <div class="field third"><label for="f-sede">Sede</label><select id="f-sede" required></select></div>
@@ -68,7 +68,7 @@
                   <input id="f-item-buscar" type="search" autocomplete="off" placeholder="Ej. Bowl, Hatsu, Salmon, Cuchara…">
                   <div id="f-item-lista" class="combo-list hidden"></div>
                 </div>
-                <select id="f-item" class="hidden" required></select>
+                <input id="f-item" type="hidden">
                 <div id="f-item-elegido" class="hint">Selecciona una coincidencia de la lista.</div>
               </div>
 
@@ -100,7 +100,15 @@
 
               <div class="field full"><label class="choice"><input id="f-empresa" type="checkbox"><span>Solicitar revisión para que la baja sea asumida por la empresa. La decisión queda pendiente de Talento Humano.</span></label></div>
               <div class="field full"><label for="f-motivo">Qué ocurrió / observaciones</label><textarea id="f-motivo" required minlength="5" maxlength="1000" placeholder="Describe el ítem afectado y las circunstancias del reporte."></textarea></div>
-              <div class="field full"><label for="f-foto">Foto de evidencia</label><input id="f-foto" type="file" accept="image/jpeg,image/png,image/webp" required><div class="hint">JPG, PNG o WEBP; máximo 4 MB. La foto se guarda en una carpeta privada de Drive.</div></div>
+              <div class="field full">
+                <label for="f-foto">Foto de evidencia (cámara)</label>
+                <div class="actions">
+                  <input id="f-foto" type="file" accept="image/*" capture="environment" style="flex:1;min-width:220px">
+                  <button id="btn-open-camera" class="btn secondary" type="button">Abrir cámara web</button>
+                </div>
+                <div id="f-foto-estado" class="hint">Optimización automática al mínimo necesario (objetivo ≤ 120 KB, máx. 800 px). En móvil abre cámara; en PC usa cámara web.</div>
+                <img id="f-foto-preview" class="photo-thumb hidden" alt="Vista previa de la foto de evidencia">
+              </div>
               <div class="field full"><div class="actions"><button id="btn-registrar" class="btn primary" type="submit">Guardar reporte</button><span class="hint">Quedará pendiente de revisión de Talento Humano.</span></div></div>
             </div>
           </form>
@@ -160,12 +168,54 @@
   </main>
 
   <div id="toast" class="toast hidden"></div>
-  <dialog id="photo-dialog"><div class="modal-head"><strong id="photo-title">Evidencia</strong><button type="button" class="btn secondary" onclick="document.getElementById('photo-dialog').close()">Cerrar</button></div><img id="photo-image" alt="Evidencia de la baja"><iframe id="photo-pdf" class="hidden" title="Soporte de autorización" style="width:min(82vw,850px);height:78vh;border:0"></iframe></dialog>
+
+  <dialog id="photo-dialog">
+    <div class="modal-head"><strong id="photo-title">Evidencia</strong><button type="button" class="btn secondary" onclick="document.getElementById('photo-dialog').close()">Cerrar</button></div>
+    <img id="photo-image" alt="Evidencia de la baja">
+    <iframe id="photo-pdf" class="hidden" title="Soporte de autorización" style="width:min(82vw,850px);height:78vh;border:0"></iframe>
+  </dialog>
+
+  <dialog id="camera-dialog">
+    <div class="modal-head"><strong>Capturar evidencia con cámara</strong><button type="button" class="btn secondary" id="btn-close-camera">Cerrar</button></div>
+    <video id="camera-video" class="cam-preview" autoplay playsinline></video>
+    <div class="actions" style="margin-top:12px">
+      <button type="button" class="btn primary" id="btn-capture-photo">Tomar foto</button>
+    </div>
+  </dialog>
+
+  <dialog id="success-dialog">
+    <div class="modal-head"><strong>Registro guardado</strong></div>
+    <p id="success-text" style="margin:0 0 16px"></p>
+    <div class="actions"><button type="button" class="btn primary" id="btn-success-ok">Aceptar</button></div>
+  </dialog>
 
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzR1aiNc5iU9F1lQaA_1WfF2f1Lw1BQ8g-svjPNRYe31oD3vcHfVy9Y4MMG2FS3rnpSjA/exec';
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwG-AkpsAkFRJQ36xRMRv_8a1XXMTRZ545i0NO1SzB0gmk459_4CSPNK-Gu5tHRlmc/exec';
     const STORAGE_TOKEN_KEY = 'bajas-session-token';
-    const state = { data: null, report: null, toastTimer: null, selectedGroup: new Set(), activeComboIdx: -1, token: sessionStorage.getItem(STORAGE_TOKEN_KEY) || '' };
+    const readSavedToken = () => {
+      try { return localStorage.getItem(STORAGE_TOKEN_KEY) || sessionStorage.getItem(STORAGE_TOKEN_KEY) || ''; }
+      catch (e) { return sessionStorage.getItem(STORAGE_TOKEN_KEY) || ''; }
+    };
+    const saveToken = t => {
+      try { if (t) localStorage.setItem(STORAGE_TOKEN_KEY, t); else localStorage.removeItem(STORAGE_TOKEN_KEY); } catch (e) {}
+      try { if (t) sessionStorage.setItem(STORAGE_TOKEN_KEY, t); else sessionStorage.removeItem(STORAGE_TOKEN_KEY); } catch (e) {}
+    };
+
+    const state = {
+      data: null,
+      report: null,
+      toastTimer: null,
+      selectedGroup: new Set(),
+      activeComboIdx: -1,
+      capturedPhoto: null,
+      photoProcessing: null,
+      cameraStream: null,
+      token: readSavedToken()
+    };
+
+    const PHOTO_DEFAULT_HINT = 'Optimización automática al mínimo necesario (objetivo ≤ 120 KB, máx. 800 px). En móvil abre cámara; en PC usa cámara web.';
+    const PHOTO_TARGET_BASE64 = 160000; // ~120 KB binarios
+
     const $ = id => document.getElementById(id);
     const hasGasBridge = () => typeof google !== 'undefined' && google.script && google.script.run;
     const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -174,6 +224,11 @@
     const dateToday = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
     const dateMonthStart = () => dateToday().slice(0,8) + '01';
     const csv = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const formatSize = bytes => {
+      const b = Number(bytes) || 0;
+      if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + ' MB';
+      return Math.max(1, Math.round(b / 1024)) + ' KB';
+    };
 
     function downloadBlob(blob, name) {
       const url = URL.createObjectURL(blob);
@@ -184,12 +239,25 @@
 
     async function callGasHttp(fnName, args) {
       let res;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 45000) : null;
       try {
-        res = await fetch(WEB_APP_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fnName, args }) });
-      } catch (e) { throw new Error('No se pudo conectar con Apps Script (CORS/red).'); }
+        res = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ fn: fnName, args }),
+          signal: controller ? controller.signal : undefined
+        });
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw new Error('Tiempo de espera agotado al conectar con el servidor. Verifica tu conexión e intenta de nuevo.');
+        throw new Error('No se pudo conectar con Apps Script (CORS/red).');
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
       const text = await res.text();
       let json;
-      try { json = JSON.parse(text); } catch (e) { throw new Error('Respuesta no JSON de Apps Script.'); }
+      try { json = JSON.parse(text); } catch (e) { throw new Error('Respuesta no JSON de Apps Script (verifica implementación/permisos).'); }
       if (!json || json.ok === false) throw new Error((json && json.error) || 'Error en el servidor.');
       return json.data;
     }
@@ -205,12 +273,115 @@
     function toast(text, type='ok') { const el=$('toast'); el.textContent=text; el.className='toast '+type; clearTimeout(state.toastTimer); state.toastTimer=setTimeout(()=>el.classList.add('hidden'),4200); }
     function showMessage(text, error=false) { const el=$('message'); el.textContent=text; el.className='notice'+(error?' error':''); }
     function hideMessage(){ $('message').classList.add('hidden'); }
-    function filePayload(file) { return new Promise((resolve,reject)=>{ if(!file){resolve(null);return;} if(file.size>4*1024*1024){reject(new Error('El archivo supera 4 MB.'));return;} const r=new FileReader(); r.onerror=()=>reject(new Error('No se pudo leer el archivo.')); r.onload=()=>resolve({name:file.name,mimeType:file.type,base64:String(r.result||'').split(',')[1]||''}); r.readAsDataURL(file); }); }
-    async function callButton(btn, working, fn) { btn.disabled=true; const orig=btn.textContent; btn.textContent=working; try{await fn();}catch(e){toast(e?.message||'Error','error');throw e;}finally{btn.disabled=false;btn.textContent=orig;} }
+    function filePayload(file) { return new Promise((resolve,reject)=>{ if(!file){resolve(null);return;} if(file.size>4*1024*1024){reject(new Error('El archivo supera 4 MB.'));return;} const r=new FileReader(); r.onerror=()=>reject(new Error('No se pudo leer el archivo.')); r.onload=()=>resolve({name:file.name,mimeType:file.type||'image/jpeg',base64:String(r.result||'').split(',')[1]||''}); r.readAsDataURL(file); }); }
+    async function callButton(btn, working, fn) { btn.disabled=true; const orig=btn.textContent; btn.textContent=working; try{return await fn();}catch(e){toast(e?.message||'Error','error');throw e;}finally{btn.disabled=false;btn.textContent=orig;} }
+
+    function compressImageSource(source, origW, origH, fileName = 'evidencia.jpg', origBytes = 0) {
+      const w0 = Math.max(1, origW || 1);
+      const h0 = Math.max(1, origH || 1);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Tu navegador no permite optimizar la imagen.');
+
+      const render = (maxSide, quality) => {
+        const scale = Math.min(1, maxSide / Math.max(w0, h0));
+        const w = Math.max(1, Math.round(w0 * scale));
+        const h = Math.max(1, Math.round(h0 * scale));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(source, 0, 0, w, h);
+        const outUrl = canvas.toDataURL('image/jpeg', quality);
+        const base64 = outUrl.split(',')[1] || '';
+        return { outUrl, base64, width: w, height: h };
+      };
+
+      const steps = [
+        [800, 0.62],
+        [800, 0.50],
+        [800, 0.40],
+        [640, 0.50],
+        [640, 0.40],
+        [512, 0.44],
+        [512, 0.34],
+        [420, 0.34]
+      ];
+
+      let best = null;
+      for (const [maxSide, quality] of steps) {
+        best = render(maxSide, quality);
+        if (best.base64.length <= PHOTO_TARGET_BASE64) break;
+      }
+
+      const safeName = String(fileName || 'evidencia.jpg').replace(/\.[a-z0-9]+$/i, '') + '.jpg';
+      const approxBytes = Math.round(best.base64.length * 0.75);
+      return {
+        dataUrl: best.outUrl,
+        payload: { name: safeName, mimeType: 'image/jpeg', base64: best.base64 },
+        approxKb: Math.max(1, Math.round(approxBytes / 1024)),
+        origBytes,
+        approxBytes,
+        width: best.width,
+        height: best.height
+      };
+    }
+
+    async function compressImageFile(file) {
+      if (!file) throw new Error('Selecciona o captura una foto de evidencia.');
+      const isImageType = /^image\//i.test(file.type || '');
+      const hasImageExt = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '');
+      if (!isImageType && !hasImageExt) {
+        throw new Error('El archivo seleccionado no es una imagen válida.');
+      }
+
+      if (typeof createImageBitmap === 'function') {
+        try {
+          const bitmap = await createImageBitmap(file);
+          try {
+            return compressImageSource(bitmap, bitmap.width, bitmap.height, file.name, file.size);
+          } finally {
+            if (typeof bitmap.close === 'function') bitmap.close();
+          }
+        } catch (e) {
+          // Fallback a FileReader + Image
+        }
+      }
+
+      const rawUrl = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onerror = () => rej(new Error('No se pudo leer la imagen.'));
+        r.onload = () => res(String(r.result || ''));
+        r.readAsDataURL(file);
+      });
+      return compressImageDataUrl(rawUrl, file.name, file.size);
+    }
+
+    async function compressImageDataUrl(dataUrl, fileName = 'evidencia.jpg', origBytes = 0) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            resolve(compressImageSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height, fileName, origBytes));
+          } catch (e) {
+            reject(e);
+          }
+        };
+        img.onerror = () => reject(new Error('No se pudo procesar esta imagen (si es formato HEIC/iPhone, toma la foto desde la cámara web o usa JPG/PNG).'));
+        img.src = dataUrl;
+      });
+    }
 
     function applyRoleVisibility() {
       const isTh = !!(state.data && state.data.isTh);
       document.querySelectorAll('.th-only').forEach(el => el.classList.toggle('hidden', !isTh));
+    }
+
+    function goToView(viewName) {
+      document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===viewName));
+      document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!=='view-'+viewName));
     }
 
     async function loadApp() {
@@ -226,34 +397,164 @@
         else if (!state.data.catalog?.length) showMessage('Carga el catálogo vigente en la pestaña Catalogo antes de registrar bajas.');
         else hideMessage();
       } catch (e) {
-        state.token=''; sessionStorage.removeItem(STORAGE_TOKEN_KEY);
-        showLogin(e?.message || 'La sesión venció.');
+        const msg = String(e?.message || '');
+        if (msg.toLowerCase().includes('sesión') || msg.toLowerCase().includes('sesion')) {
+          state.token=''; saveToken('');
+          showLogin(msg || 'La sesión venció.');
+        } else {
+          showMessage('No se pudo actualizar la información: ' + msg, true);
+        }
       }
     }
 
     function showLogin(err='') { $('startup').classList.remove('hidden'); $('app').classList.add('hidden'); $('btn-logout').classList.add('hidden'); $('session').textContent='Acceso protegido'; $('login-error').textContent=err; $('login-error').classList.toggle('hidden',!err); }
-    async function submitLogin(e){ e.preventDefault(); try{ await callButton($('btn-login'),'Ingresando…',async()=>{ const r=await publicRpc('iniciarSesion',$('login-email').value.trim(),$('login-code').value); state.token=r.token; sessionStorage.setItem(STORAGE_TOKEN_KEY,state.token); $('login-code').value=''; $('login-error').classList.add('hidden'); await loadApp(); }); }catch(err){showLogin(err?.message||'No fue posible iniciar sesión.');} }
-    function logout(){ state.token=''; state.data=null; state.report=null; state.selectedGroup.clear(); sessionStorage.removeItem(STORAGE_TOKEN_KEY); $('form-login').reset(); showLogin(''); }
+    async function submitLogin(e){ e.preventDefault(); try{ await callButton($('btn-login'),'Ingresando…',async()=>{ const r=await publicRpc('iniciarSesion',$('login-email').value.trim(),$('login-code').value); state.token=r.token; saveToken(state.token); $('login-code').value=''; $('login-error').classList.add('hidden'); await loadApp(); }); }catch(err){showLogin(err?.message||'No fue posible iniciar sesión.');} }
+    function logout(){ state.token=''; state.data=null; state.report=null; state.selectedGroup.clear(); state.capturedPhoto=null; state.photoProcessing=null; saveToken(''); $('form-login').reset(); showLogin(''); }
     function setDefaultDates(){ $('f-fecha').value=dateToday(); $('r-inicio').value=dateMonthStart(); $('r-fin').value=dateToday(); $('a-inicio').value=dateMonthStart(); $('a-fin').value=dateToday(); }
 
+    function setPhotoPreview(dataUrl, label){
+      const img = $('f-foto-preview');
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+      }
+      if (label) $('f-foto-estado').textContent = label;
+    }
+
+    function stopCamera(){
+      if (state.cameraStream) {
+        state.cameraStream.getTracks().forEach(t => t.stop());
+        state.cameraStream = null;
+      }
+    }
+
+    async function openCameraDialog(){
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        $('f-foto').click();
+        return;
+      }
+      try {
+        stopCamera();
+        state.cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        $('camera-video').srcObject = state.cameraStream;
+        $('camera-dialog').showModal();
+      } catch (e) {
+        toast('No se pudo abrir la cámara web; se abrirá el selector de cámara/archivo.', 'error');
+        $('f-foto').click();
+      }
+    }
+
+    async function captureCameraPhoto(){
+      const video = $('camera-video');
+      if (!video.videoWidth || !video.videoHeight) {
+        throw new Error('La cámara aún no está lista. Espera un segundo e intenta de nuevo.');
+      }
+      const fileName = `camara_${Date.now()}.jpg`;
+      const compressed = compressImageSource(video, video.videoWidth, video.videoHeight, fileName, 0);
+      state.capturedPhoto = compressed.payload;
+      state.photoProcessing = null;
+
+      try {
+        const bytes = Uint8Array.from(atob(compressed.payload.base64), c => c.charCodeAt(0));
+        const file = new File([bytes], compressed.payload.name, { type: 'image/jpeg' });
+        if (typeof DataTransfer !== 'undefined') {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          $('f-foto').files = dt.files;
+        }
+      } catch (e) {
+        $('f-foto').value = '';
+      }
+
+      setPhotoPreview(compressed.dataUrl, `Foto capturada y optimizada: ~${compressed.approxKb} KB (${compressed.width}×${compressed.height} px) · Lista para guardar.`);
+      stopCamera();
+      $('camera-dialog').close();
+    }
+
+    function showSuccessPopup(result){
+      const msg = `El registro de la baja (${result.id}) fue guardado exitosamente y quedó en estado: ${result.status}.`;
+      $('success-text').textContent = msg;
+      const dlg = $('success-dialog');
+      const afterClose = () => {
+        if (!state.data?.isTh) {
+          goToView('registro');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+      if (dlg && typeof dlg.showModal === 'function') {
+        $('btn-success-ok').onclick = () => dlg.close();
+        dlg.onclose = afterClose;
+        if (!dlg.open) dlg.showModal();
+      } else {
+        toast(msg, 'ok');
+        afterClose();
+      }
+    }
+
     function bindNavigation(){
-      document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>{
-        document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b===btn));
-        document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!=='view-'+btn.dataset.view));
-      }));
+      document.querySelectorAll('.nav button').forEach(btn=>btn.addEventListener('click',()=>goToView(btn.dataset.view)));
       $('f-sede').addEventListener('change',()=>{populateAreas();syncPersonAreaFilter(false);state.selectedGroup.clear();renderPeople();});
       $('f-area').addEventListener('change',()=>{syncPersonAreaFilter(false);renderPeople();});
       $('f-persona-area').addEventListener('change',renderPeople);
       $('f-categoria').addEventListener('change',()=>{populateSubcategories();clearSelectedItem();renderCatalogCombo(true);});
       $('f-subcategoria').addEventListener('change',()=>{clearSelectedItem();renderCatalogCombo(true);});
       $('f-item-buscar').addEventListener('input',()=>{
-        const match = (state.data?.catalog || []).find(i => norm(i.name) === norm($('f-item-buscar').value));
-        if (!match) { $('f-item').value = ''; updatePrice(); }
+        const q = norm($('f-item-buscar').value);
+        const match = q ? (state.data?.catalog || []).find(i => norm(i.name) === q || norm(i.id) === q) : null;
+        if (match) {
+          $('f-item').value = match.id;
+          $('f-item-elegido').textContent = `Seleccionado: ${match.name} (${match.unit || 'Und'})`;
+        } else {
+          $('f-item').value = '';
+          $('f-item-elegido').textContent = 'Selecciona una coincidencia de la lista.';
+        }
+        updatePrice();
         renderCatalogCombo(true);
       });
       $('f-item-buscar').addEventListener('focus',()=>renderCatalogCombo(true));
       $('f-item-buscar').addEventListener('keydown',handleComboKey);
       document.addEventListener('click',e=>{ if(!e.target.closest('.combo-wrap')) $('f-item-lista').classList.add('hidden'); });
+
+      $('f-foto').addEventListener('change',()=>{
+        const f = $('f-foto').files?.[0];
+        if (!f) {
+          state.capturedPhoto = null;
+          state.photoProcessing = null;
+          setPhotoPreview('', PHOTO_DEFAULT_HINT);
+          return;
+        }
+        state.capturedPhoto = null;
+        $('f-foto-estado').textContent = `Optimizando imagen (${formatSize(f.size)})…`;
+        const job = compressImageFile(f)
+          .then(compressed => {
+            if ($('f-foto').files?.[0] !== f) return compressed.payload;
+            state.capturedPhoto = compressed.payload;
+            setPhotoPreview(
+              compressed.dataUrl,
+              `Foto optimizada: ${formatSize(f.size)} → ~${compressed.approxKb} KB (${compressed.width}×${compressed.height} px) · Lista para guardar.`
+            );
+            return compressed.payload;
+          })
+          .catch(e => {
+            if ($('f-foto').files?.[0] === f) {
+              state.capturedPhoto = null;
+              setPhotoPreview('', 'No se pudo optimizar la imagen. Intenta con otra foto o usa la cámara web.');
+            }
+            toast(e?.message || 'No se pudo procesar la imagen.', 'error');
+            throw e;
+          })
+          .finally(() => {
+            if (state.photoProcessing === job) state.photoProcessing = null;
+          });
+        state.photoProcessing = job;
+      });
+      $('btn-open-camera').addEventListener('click',openCameraDialog);
+      $('btn-capture-photo').addEventListener('click',()=>{ captureCameraPhoto().catch(e => toast(e?.message || 'Error al capturar.', 'error')); });
+      $('btn-close-camera').addEventListener('click',()=>{ stopCamera(); $('camera-dialog').close(); });
+      $('camera-dialog').addEventListener('close',stopCamera);
 
       $('f-modalidad').addEventListener('change',()=>{renderPeople();updatePrice();});
       $('f-persona-buscar').addEventListener('input',renderPeople);
@@ -471,17 +772,101 @@
 
     async function submitIncident(event){
       event.preventDefault(); hideMessage();
-      await callButton($('btn-registrar'),'Guardando…',async()=>{
-        if(!$('f-item').value) throw new Error('Selecciona un ítem válido de la lista del catálogo.');
-        const file=$('f-foto').files[0]; if(!file) throw new Error('Adjunta una foto de evidencia.');
-        const responsibles=selectedResponsibles();
-        if(!responsibles.length && !$('f-empresa').checked) throw new Error('Selecciona o ingresa al menos un responsable.');
-        const photo=await filePayload(file);
-        const result=await rpc('registrarBaja',{ date:$('f-fecha').value, site:$('f-sede').value, area:$('f-area').value, itemId:$('f-item').value, quantity:$('f-cantidad').value, motive:$('f-motivo').value, companyRequest:$('f-empresa').checked, responsibles, photo });
-        toast(`Reporte ${result.id} guardado: ${result.status}.`);
-        state.selectedGroup.clear(); $('form-registro').reset(); $('f-fecha').value=dateToday(); $('f-cantidad').value='1';
-        populateScope(); populateCategories(); renderPeople(); await refreshData();
-      });
+      try {
+        await callButton($('btn-registrar'),'Guardando…',async()=>{
+          const dateVal = $('f-fecha').value;
+          const siteVal = $('f-sede').value;
+          const areaVal = $('f-area').value;
+          if (!dateVal) { $('f-fecha').focus(); throw new Error('Selecciona la fecha de la baja.'); }
+          if (!siteVal) { $('f-sede').focus(); throw new Error('Selecciona la sede.'); }
+          if (!areaVal) { $('f-area').focus(); throw new Error('Selecciona el área del incidente.'); }
+
+          if (!$('f-item').value && $('f-item-buscar').value.trim()) {
+            const q = norm($('f-item-buscar').value);
+            const exact = (state.data?.catalog || []).find(i => norm(i.name) === q || norm(i.id) === q);
+            if (exact) selectCatalogItem(exact.id);
+          }
+          if (!$('f-item').value) {
+            $('f-item-buscar').focus();
+            throw new Error('Selecciona un ítem válido de la lista desplegable del catálogo.');
+          }
+
+          const qtyVal = Number($('f-cantidad').value);
+          if (!qtyVal || qtyVal <= 0) {
+            $('f-cantidad').focus();
+            throw new Error('Ingresa una cantidad mayor que cero.');
+          }
+
+          const companyReq = $('f-empresa').checked;
+          const responsibles = selectedResponsibles();
+          if (!$('manual-person-wrap').classList.contains('hidden') && responsibles.length && !responsibles[0].name && !companyReq) {
+            $('f-manual-name').focus();
+            throw new Error('Ingresa el nombre completo del colaborador responsable.');
+          }
+          if (!responsibles.length && !companyReq) {
+            throw new Error('Selecciona o ingresa al menos un responsable (o marca solicitud de empresa).');
+          }
+
+          const motiveVal = $('f-motivo').value.trim();
+          if (motiveVal.length < 5) {
+            $('f-motivo').focus();
+            throw new Error('Describe brevemente qué ocurrió (mínimo 5 caracteres).');
+          }
+
+          if (state.photoProcessing) {
+            $('btn-registrar').textContent = 'Optimizando foto…';
+            await state.photoProcessing;
+            $('btn-registrar').textContent = 'Guardando…';
+          }
+          let photo = state.capturedPhoto;
+          if (!photo) {
+            const file = $('f-foto').files?.[0];
+            if (!file) {
+              $('f-foto').focus();
+              throw new Error('Captura o adjunta una foto de evidencia.');
+            }
+            $('btn-registrar').textContent = 'Optimizando foto…';
+            const compressed = await compressImageFile(file);
+            state.capturedPhoto = compressed.payload;
+            setPhotoPreview(
+              compressed.dataUrl,
+              `Foto optimizada: ${formatSize(file.size)} → ~${compressed.approxKb} KB (${compressed.width}×${compressed.height} px) · Lista para guardar.`
+            );
+            photo = compressed.payload;
+            $('btn-registrar').textContent = 'Guardando…';
+          }
+
+          const result = await rpc('registrarBaja', {
+            date: dateVal,
+            site: siteVal,
+            area: areaVal,
+            itemId: $('f-item').value,
+            quantity: qtyVal,
+            motive: motiveVal,
+            companyRequest: companyReq,
+            responsibles,
+            photo
+          });
+          if (!result || !result.id) throw new Error('El servidor no confirmó el ID del registro.');
+
+          state.selectedGroup.clear();
+          state.capturedPhoto = null;
+          state.photoProcessing = null;
+          $('form-registro').reset();
+          $('f-item').value = '';
+          $('f-item-buscar').value = '';
+          $('f-item-lista').classList.add('hidden');
+          setPhotoPreview('', PHOTO_DEFAULT_HINT);
+          $('f-fecha').value = dateToday();
+          $('f-cantidad').value = '1';
+          populateScope(); populateCategories(); renderPeople();
+
+          showSuccessPopup(result);
+          refreshData().catch(refreshErr => toast('Guardado, pero no se pudo refrescar la tabla: ' + refreshErr.message, 'error'));
+        });
+      } catch (e) {
+        showMessage(e?.message || 'No se pudo guardar el registro.', true);
+      }
     }
 
     async function refreshData(){ state.data=await rpc('getAppData'); applyRoleVisibility(); renderRecent(); renderReview(); renderConsents(); }
